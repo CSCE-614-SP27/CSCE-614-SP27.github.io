@@ -11,7 +11,11 @@ Checks: front matter parses and names a real layout; no H1 in a page body; no
 heading-level skips; no duplicate heading anchors; images resolve and carry
 useful alt text; figures pair an image with a caption; raw HTML is balanced;
 liquid tags are balanced; markdown tables have square rows; internal links
-resolve; every CSS token used is defined, and every one defined is used.
+resolve; link text names its destination; tables can be named; every CSS
+token used is defined, and every one defined is used.
+
+This is the static half. The rendered half (axe-core on every page, light and
+dark, 1280 and 375 px wide) is described in README.md under Accessibility.
 """
 import os, re, sys, glob
 import yaml
@@ -222,6 +226,27 @@ for rel in pages:
         if not (os.path.exists(cand) or os.path.exists(cand + '.md')
                 or os.path.exists(os.path.join(cand, 'index.md'))):
             err(rel, 'line %d: internal link does not resolve: %s' % (line, target))
+
+    # ------- link text (WCAG 2.4.4): say where the link goes
+    GENERIC = re.compile(r'^(here|click here|this|this link|link|more|read more|details)$', re.I)
+    for m in re.finditer(r'(?<!!)\[([^\]]+)\]\(([^)]+)\)', body):
+        txt = re.sub(r'[`*_]', '', m.group(1)).strip()
+        line = body[:m.start()].count('\n') + 1
+        if GENERIC.match(txt):
+            err(rel, 'line %d: link text %r says nothing about where it goes' % (line, txt))
+        elif re.match(r'^(https?://|www\.)', txt) or (re.match(r'^[\w.-]+\.(org|com|edu|io)/', txt) and len(txt) > 40):
+            warn(rel, 'line %d: link text is a raw URL - name the destination instead' % line)
+    if 'target="_blank"' in body:
+        warn(rel, 'target="_blank" - opening a new window without warning fails WCAG 3.2.5 advice')
+
+    # ------- tables need a name: a heading right above them (enhance.js uses
+    # it) or an explicit {: aria-label="..."} on the table
+    for m in re.finditer(r'(?:^|\n\n)((?:\|.*\n)+)', body):
+        before = body[:m.start()].rstrip().splitlines()
+        nearest = next((l for l in reversed(before) if l.startswith('#')), None)
+        if nearest is None and 'aria-label' not in m.group(1):
+            line = body[:m.start()].count('\n') + 2
+            warn(rel, 'line %d: table has no heading above it - add {: aria-label="..."}' % line)
 
 # ---------------------------------------------------------------- layouts
 for lp in glob.glob(os.path.join(ROOT, '_layouts', '*.html')):

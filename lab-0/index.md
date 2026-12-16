@@ -70,8 +70,7 @@ tool for the semester preinstalled.
 
 ### 3.2 Get your repository
 
-Accept the Lab 0 assignment at
-[classroom50.org/CSCE-614-SP27/csce-614-sp27/assignments/lab-0/accept](https://classroom50.org/CSCE-614-SP27/csce-614-sp27/assignments/lab-0/accept).
+[Accept the Lab 0 assignment on Classroom 50](https://classroom50.org/CSCE-614-SP27/csce-614-sp27/assignments/lab-0/accept).
 Your repository is created automatically.
 
 ### 3.3 Open the dev container
