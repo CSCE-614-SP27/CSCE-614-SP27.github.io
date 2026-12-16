@@ -11,7 +11,7 @@ due: "Monday, March 1, 2027, 11:59 PM CT"
 released_short: "Tue Feb 16, 2027"
 due_short: "Mon Mar 1, 2027, 11:59 PM CT"
 published: true
-description: "Team lab: put an instruction cache, a write-back data cache and a branch predictor in front of the pipelined core, keep it correct in lockstep with the golden model, and measure what each one buys."
+description: "Individual lab: put an instruction cache, a write-back data cache and a branch predictor in front of the pipelined core, keep it correct in lockstep with the golden model, and measure what each one buys."
 ---
 
 <nav class="toc" aria-labelledby="toc-heading" markdown="1">
@@ -120,8 +120,8 @@ it on any program to see the miss and write-back counts your counters must show.
 | Branch predictor | `rtl/bpred.sv` | **Yours** |
 
 As in Lab 2, each part is a `TODO(Lab 3)` block whose opening comment is its
-specification. The core in `rtl/core.sv` is the Lab 2 reference. If your team
-prefers its own Lab 2 core, you may use it instead, as long as it keeps the
+specification. The core in `rtl/core.sv` is the Lab 2 reference. If you
+prefer your own Lab 2 core, you may use it instead, as long as it keeps the
 ports `cpu` expects.
 
 ## 3. Environment setup
@@ -133,9 +133,8 @@ container. The RISC-V cross compiler is needed only to generate new programs.
 
 ### 3.2 Get your repository
 
-Lab 3 is a team lab, with the same team as Lab 2. One member accepts the
-assignment and creates the team; the others join it when they accept:
-[accept Lab 3 on Classroom 50](https://classroom50.org/CSCE-614-SP27/csce-614-sp27/assignments/lab-3/accept).
+Lab 3 is an individual lab: accept the assignment to get your own repository.
+[Accept Lab 3 on Classroom 50](https://classroom50.org/CSCE-614-SP27/csce-614-sp27/assignments/lab-3/accept).
 
 ### 3.3 Repository layout
 
@@ -210,8 +209,8 @@ Write a report of at most two pages, `docs/lab3-report.pdf`, that:
 
 ### Task 4 — AI log
 
-As in Lab 2: record each substantial use of an AI tool in `AI_LOG.md`. Every
-team member must be able to explain any line of the caches and the predictor
+As in Lab 2: record each substantial use of an AI tool in `AI_LOG.md`. You
+must be able to explain any line of the caches and the predictor
 without a device.
 
 ### Grading
@@ -233,7 +232,7 @@ and its own copies of the programs. The other 25 points are graded by hand.
 
 ## 6. Deliverables
 
-Commit and push all of your changes to your team repository. It must contain:
+Commit and push all of your changes to your repository. It must contain:
 
 | # | Path | Description |
 | --- | --- | --- |
@@ -252,15 +251,15 @@ wrong name receives no credit.
 - **Private questions** — email the TA or the instructor.
 - **Office hours and help sessions** — see the syllabus for times.
 
-You may discuss this lab conceptually with other teams. The design you submit
-must be your team's own work. See the syllabus for the full collaboration and
+You may discuss this lab conceptually with other students. The design you
+submit must be your own work. See the syllabus for the full collaboration and
 academic integrity policy.
 
 ## 8. In-class checks
 
 During the two weeks of this lab there will be two or three unannounced in-class
 activities on it, each done individually and without AI tools. They ask about
-your own team's caches and predictor, for example which accesses of a short
+your own caches and predictor, for example which accesses of a short
 program miss, or what your predictor predicts on its third iteration of a loop.
 
 Your Lab 3 grade is your lab score multiplied by min(1, A ÷ 70%), where A is

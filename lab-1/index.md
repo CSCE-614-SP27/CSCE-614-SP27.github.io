@@ -40,8 +40,9 @@ instruction set that the hardware must agree with, instruction by instruction.
 Your core will be checked against one all semester. In this lab you build it,
 so you know every instruction before you build it in hardware.
 
-This is the first lab of the semester project, and it is the only lab
-you do alone. Teams form at the end of week 2 and build Labs 2 to 6 together.
+This is the first lab of the semester project. You do every lab on your own,
+on your own core; only Lab 5, the research extension that is the final
+project, is done in pairs.
 
 ### 2.2 The platform
 

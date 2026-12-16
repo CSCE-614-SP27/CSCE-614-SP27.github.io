@@ -14,9 +14,10 @@ structures and concurrent computation; pipeline computers and vectorization
 methods; array processors, multiprocessor architectures and programming;
 dataflow computers.
 
-This semester your team builds one processor, milestone by milestone: a
+This semester you build one processor, milestone by milestone: a
 golden-model simulator, an in-order pipelined RISC-V core, caches and branch
-prediction, a 2-wide out-of-order superscalar core, and a research extension.
+prediction, and a 2-wide out-of-order superscalar core. The final project, in
+pairs, is a research extension of it.
 
 ## Coursework
 

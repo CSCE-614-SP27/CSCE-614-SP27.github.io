@@ -11,7 +11,7 @@ due: "Monday, February 15, 2027, 11:59 PM CT"
 released_short: "Tue Feb 2, 2027"
 due_short: "Mon Feb 15, 2027, 11:59 PM CT"
 published: true
-description: "Team lab: finish a five-stage pipelined RV32IM core in SystemVerilog, run it in lockstep with the golden model on every test program, and measure its CPI."
+description: "Individual lab: finish a five-stage pipelined RV32IM core in SystemVerilog, run it in lockstep with the golden model on every test program, and measure its CPI."
 ---
 
 <nav class="toc" aria-labelledby="toc-heading" markdown="1">
@@ -38,7 +38,7 @@ By the end of this lab you will be able to:
 
 The core is the classic five-stage pipeline: fetch (IF), decode (ID), execute
 (EX), memory (MEM) and write-back (WB). Its design choices are fixed, so that
-every team's core runs the benchmarks in close to the same number of cycles:
+every student's core runs the benchmarks in close to the same number of cycles:
 
 - **Branches and jumps** are predicted not taken and resolved in EX. A taken branch or a jump flushes the two younger instructions in IF and ID, which costs 2 cycles.
 - **Forwarding** goes from MEM and from WB into EX. A load followed immediately by an instruction that uses its result stalls that instruction in ID for 1 cycle.
@@ -151,9 +151,8 @@ new test programs.
 
 ### 3.2 Get your repository
 
-Lab 2 is a team lab. One member accepts the assignment and creates the team;
-the other members join that team when they accept:
-[accept Lab 2 on Classroom 50](https://classroom50.org/CSCE-614-SP27/csce-614-sp27/assignments/lab-2/accept).
+Lab 2 is an individual lab: accept the assignment to get your own repository.
+[Accept Lab 2 on Classroom 50](https://classroom50.org/CSCE-614-SP27/csce-614-sp27/assignments/lab-2/accept).
 
 ### 3.3 Open the dev container
 
@@ -270,7 +269,7 @@ Write a report of at most two pages, `docs/lab2-report.pdf`, that:
 
 You may use any AI tool, including coding agents. Record each substantial use
 in `AI_LOG.md`: what you asked for, what it produced, what you changed and how
-you checked it. Every team member must be able to explain any line of your core
+you checked it. You must be able to explain any line of your core
 without a device; the in-class checks in section 8 test exactly that.
 
 ### Grading
@@ -291,7 +290,7 @@ with its own testbench and its own copies of the programs, so changes outside
 
 ## 6. Deliverables
 
-Commit and push all of your changes to your team repository. It must contain:
+Commit and push all of your changes to your repository. It must contain:
 
 | # | Path | Description |
 | --- | --- | --- |
@@ -310,14 +309,14 @@ wrong name receives no credit.
 - **Private questions** — email the TA or the instructor.
 - **Office hours and help sessions** — see the syllabus for times.
 
-You may discuss this lab conceptually with other teams. The design you submit
-must be your team's own work. See the syllabus for the full collaboration and
+You may discuss this lab conceptually with other students. The design you
+submit must be your own work. See the syllabus for the full collaboration and
 academic integrity policy.
 
 ## 8. In-class checks
 
 During the two weeks of this lab there will be two or three unannounced in-class
-activities on it, each done individually and without AI tools. They ask about your own team's core, for example how many cycles it
+activities on it, each done individually and without AI tools. They ask about your own core, for example how many cycles it
 takes on a short program, or what changes if one of its forwarding paths is
 removed.
 
