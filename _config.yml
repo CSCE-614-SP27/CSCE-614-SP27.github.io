@@ -1,0 +1,27 @@
+title: CSCE 614 Computer Architecture
+description: Spring 2027, Texas A&M University. Build an out-of-order RISC-V processor, one milestone at a time.
+theme: just-the-docs
+url: https://csce-614-sp27.github.io
+color_scheme: light
+search_enabled: true
+heading_anchors: true
+back_to_top: true
+back_to_top_text: "Back to top"
+aux_links:
+  "GitHub organization": "https://github.com/CSCE-614-SP27"
+footer_content: "CSCE 614, Spring 2027, Department of Computer Science and Engineering, Texas A&M University."
+callouts:
+  note:
+    title: Note
+    color: blue
+  warning:
+    title: Warning
+    color: yellow
+  ai:
+    title: AI use
+    color: purple
+exclude:
+  - Gemfile
+  - Gemfile.lock
+  - README.md
+  - vendor
