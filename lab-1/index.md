@@ -143,7 +143,8 @@ sufficient. Do not change the trace format.
 ### Task 2 — The ALU
 
 Complete `rtl/alu.sv` so that `make alu` passes both cocotb tests. If you have
-never written an HDL, do the week 1 and week 2 activities first.
+never written an HDL, work through the SystemVerilog material in the week 1 and
+week 2 lectures first.
 
 ### Task 3 — Characterise the workloads
 
@@ -212,3 +213,14 @@ wrong name receives no credit.
 You may discuss this lab conceptually with classmates. The implementation you
 submit must be your own work. See the syllabus for the full collaboration and
 academic integrity policy.
+
+## 8. In-class checks
+
+In-class activities may check this lab. Each is done individually and without
+AI tools. They ask about your own simulator and ALU, for example what your
+simulator does with one instruction, or what your ALU outputs for a given
+operation and pair of operands.
+
+Your Lab 1 grade is your lab score multiplied by min(1, A ÷ 70%), where A is
+your average score on this lab's in-class activities. With an average of 70% or
+more you keep your full lab score.
