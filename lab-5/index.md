@@ -253,8 +253,7 @@ and academic integrity policy.
 
 ## 8. In-class checks
 
-During the project there will be two unannounced in-class activities on it,
-each done **individually** and without AI tools. They ask about your pair's
+In-class activities may check the project. Each is done **individually** and without AI tools. They ask about your pair's
 own extension, for example what it does on a short instruction sequence, or
 why one of your workloads did not speed up. Both partners must be able to
 answer.

@@ -319,8 +319,7 @@ academic integrity policy.
 
 ## 8. In-class checks
 
-During the six weeks of this lab there will be two or three unannounced
-in-class activities on it, each done individually and without AI tools. They
+In-class activities may check this lab. Each is done individually and without AI tools. They
 ask about your own design, for example which physical registers your
 rename unit hands out for a short sequence, or which loads of a short program
 take their value from a store.

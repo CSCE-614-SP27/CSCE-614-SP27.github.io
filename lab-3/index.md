@@ -257,8 +257,7 @@ academic integrity policy.
 
 ## 8. In-class checks
 
-During the two weeks of this lab there will be two or three unannounced in-class
-activities on it, each done individually and without AI tools. They ask about
+In-class activities may check this lab. Each is done individually and without AI tools. They ask about
 your own caches and predictor, for example which accesses of a short
 program miss, or what your predictor predicts on its third iteration of a loop.
 

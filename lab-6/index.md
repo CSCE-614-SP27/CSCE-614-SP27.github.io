@@ -237,7 +237,7 @@ integrity policy.
 
 ## 8. In-class checks
 
-During this lab there will be unannounced in-class activities on it, done
+In-class activities may check this lab. Each is done
 individually and without AI tools. They ask about your own expander and
 tests, for example how one halfword expands, or which of your tests would
 catch a given bug.
