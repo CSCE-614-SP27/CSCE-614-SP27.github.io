@@ -89,6 +89,8 @@ If any of these fail, the setup steps are in [Lab 1, section 3]({{ "/lab-1/" | r
 
 ## 6. Topics
 
+Exam 2 covers only the second half of the course: Lectures 10–14 and Lab 4. It is not cumulative.
+
 These are topics that may be included in Exam 2. The list is not
 exhaustive — it is here to help you review.
 

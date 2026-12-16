@@ -89,6 +89,8 @@ If any of these fail, the setup steps are in [Lab 1, section 3]({{ "/lab-1/" | r
 
 ## 6. Topics
 
+Exam 1 covers the first half of the course: Lectures 1–9 and Labs 1–3.
+
 These are topics that may be included in Exam 1. The list is not
 exhaustive — it is here to help you review.
 
