@@ -150,8 +150,8 @@ never written an HDL, do the week 1 and week 2 activities first.
 Extend the simulator at the `TODO(M0 part C)` hook so that `--stats` also counts,
 per 1,000 instructions:
 
-1. **Load-use pairs:** a load immediately followed by an instruction that reads the loaded register. Write the helper `sources(insn)` for this.
-2. **Taken control transfers:** taken branches plus all jumps.
+1. **Load-use pairs:** a load immediately followed by an instruction that reads the loaded register. Write the helper `sources(insn)` for this. Count them as `events["load-use pair"]`.
+2. **Taken control transfers:** taken branches plus all jumps. Count them as `events["taken control transfer"]`.
 
 Then write a report of at most two pages, `docs/m0-report.pdf`, that:
 
@@ -180,6 +180,12 @@ decode instructions and to explain any line of your simulator.
 | 10 | Task 3, CPI predictions with the reasoning shown |
 | 7 | Task 3, the Amdahl's-law argument |
 | 10 | Task 4 |
+
+The autograder scores 68 of these points on every push: the public tests, the
+hidden traces, the ALU against its own tests, and your Task 3 counts on the four
+benchmarks. It runs your simulator on its own copies of the programs. The other
+32 points are graded by hand. `make grade` runs the parts of the autograder that
+need no hidden files.
 
 ## 6. Deliverables
 
