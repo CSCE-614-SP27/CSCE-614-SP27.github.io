@@ -274,9 +274,22 @@ device.
 The autograder scores 75 of these points on every push, with its own
 testbenches and its own copies of the programs. The other 25 points are graded
 by hand. `make grade` runs the parts of the autograder that need no hidden
-files. Scores are recorded on each checkpoint date so that you and the
-instructor can see your progress; your Lab 4 grade is your score at the final
-deadline.
+files.
+
+Lab 4 has three grades, 12% of the course in total:
+
+| Grade | Weight | Deadline | What counts |
+| --- | --- | --- | --- |
+| Checkpoint 1 | 2% | Monday, March 22, 11:59 PM CT | the rename row (15 points) |
+| Checkpoint 2 | 2% | Monday, April 5, 11:59 PM CT | the riscv-tests and benchmark rows (20 points) |
+| Final | 8% | Monday, April 12, 11:59 PM CT | the whole table above (100 points) |
+
+Each checkpoint grade comes from your **last push at or before that
+checkpoint's deadline**; there is nothing to tag or submit separately. The
+hidden-program row is not part of checkpoint 2, because the hidden programs
+are only scored after the final deadline. Checkpoint rows count again in the
+final grade, so finishing rename late still earns its points on April 12, but
+not the checkpoint grade.
 
 ## 6. Deliverables
 
