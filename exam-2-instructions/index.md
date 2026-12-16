@@ -6,11 +6,11 @@ exam_title: "Instructions"
 course: "CSCE 614 · Computer Architecture"
 term: "Spring 2027"
 instructor: "David Kebo Houngninou"
-exam_date: "set by the registrar (finals week, May 6–11, 2027)"
+exam_date: "Friday, May 7, 2027"
 exam_window: "8:00 AM – 11:59 PM CT"
 exam_duration: "2 hours"
-released_short: "Finals week, May 2027"
-due_short: "Finals week, May 2027, 11:59 PM CT"
+released_short: "Fri May 7, 2027"
+due_short: "Fri May 7, 2027, 11:59 PM CT"
 description: "Rules, timing and topics for CSCE 614 Exam 2, Spring 2027."
 ---
 
@@ -32,13 +32,13 @@ as the in-class activities:
 - Do the work.
 - Commit and push, as usual.
 
-It is a take-home exam, for both sections. It is given on the day the registrar sets for this course's final exam, which will be posted here.
+It is a take-home exam, for both sections. It is given on Friday, May 7, 2027, the day the TAMU final examination schedule sets for classes that meet TR 8:00–9:15 AM.
 
 ## 2. Date, Time and Duration
 
 | Date | Window | Duration |
 | --- | --- | --- |
-| set by the registrar (finals week, May 6–11, 2027) | 8:00 AM – 11:59 PM CT | 2 hours |
+| Friday, May 7, 2027 | 8:00 AM – 11:59 PM CT | 2 hours |
 
 You choose when to start. The exam window opens at 8:00 AM, and you have
 2 hours from whenever you begin.
@@ -102,7 +102,7 @@ exhaustive — it is here to help you review.
 ## 7. Testing Accommodations
 
 There is no separate exam date to schedule. Students with approved testing
-accommodations take the exam on the same date as everyone else — set by the registrar (finals week, May 6–11, 2027).
+accommodations take the exam on the same date as everyone else — Friday, May 7, 2027.
 
 The exam is take-home specifically so that you can take it remotely, in the
 setting that works best for you — at the testing center, or at any location
