@@ -1,7 +1,7 @@
 ---
 layout: lab
-title: "Lab 0 — Golden Model and Verification Kit"
-lab_number: 0
+title: "Lab 1 — Golden Model and Verification Kit"
+lab_number: 1
 lab_title: "Golden Model and Verification Kit"
 course: "CSCE 614 · Computer Architecture"
 term: "Spring 2027"
@@ -11,7 +11,7 @@ due: "Monday, February 1, 2027, 11:59 PM CT"
 released_short: "Tue Jan 19, 2027"
 due_short: "Mon Feb 1, 2027, 11:59 PM CT"
 published: true
-description: "Milestone M0, individual: build the RV32IM golden-model simulator your core will be checked against all semester, write a SystemVerilog ALU, and measure the benchmarks."
+description: "Individual lab: build the RV32IM golden-model simulator your core will be checked against all semester, write a SystemVerilog ALU, and measure the benchmarks."
 ---
 
 <nav class="toc" aria-labelledby="toc-heading" markdown="1">
@@ -40,8 +40,8 @@ instruction set that the hardware must agree with, instruction by instruction.
 Your core will be checked against one all semester. In this lab you build it,
 so you know every instruction before you build it in hardware.
 
-This is milestone **M0** of the semester project, and it is the only milestone
-you do alone. Teams form at the end of week 2 and build Labs 1 to 4 together.
+This is the first lab of the semester project, and it is the only lab
+you do alone. Teams form at the end of week 2 and build Labs 2 to 6 together.
 
 ### 2.2 The platform
 
@@ -70,7 +70,7 @@ tool for the semester preinstalled.
 
 ### 3.2 Get your repository
 
-[Accept the Lab 0 assignment on Classroom 50](https://classroom50.org/CSCE-614-SP27/csce-614-sp27/assignments/lab-0/accept).
+[Accept the Lab 1 assignment on Classroom 50](https://classroom50.org/CSCE-614-SP27/csce-614-sp27/assignments/lab-1/accept).
 Your repository is created automatically.
 
 ### 3.3 Open the dev container
@@ -127,7 +127,7 @@ add follows the same pattern.
 
 ### Task 1 — The golden model
 
-Fill in every `TODO(M0)` in `golden/rv32sim.py`. The RISC-V Unprivileged ISA
+Fill in every `TODO(Lab 1)` in `golden/rv32sim.py`. The RISC-V Unprivileged ISA
 specification is the authority on every corner case, especially signed
 division, `MULHSU` and shifts.
 
@@ -146,19 +146,19 @@ never written an HDL, do the week 1 and week 2 activities first.
 
 ### Task 3 — Characterise the workloads
 
-Extend the simulator at the `TODO(M0 part C)` hook so that `--stats` also counts,
+Extend the simulator at the `TODO(Lab 1 part C)` hook so that `--stats` also counts,
 per 1,000 instructions:
 
 1. **Load-use pairs:** a load immediately followed by an instruction that reads the loaded register. Write the helper `sources(insn)` for this. Count them as `events["load-use pair"]`.
 2. **Taken control transfers:** taken branches plus all jumps. Count them as `events["taken control transfer"]`.
 
-Then write a report of at most two pages, `docs/m0-report.pdf`, that:
+Then write a report of at most two pages, `docs/lab1-report.pdf`, that:
 
 1. Gives the mix and both event rates for all four benchmarks, in one table.
 2. Uses the CPU performance equation to predict the CPI of a classic 5-stage pipeline for each benchmark. Assume a 1-cycle load-use stall, a 2-cycle penalty for every taken control transfer and single-cycle multiplies, and state any other assumption.
 3. Names the single change to that pipeline that would help each benchmark most, and by how much, using Amdahl's law.
 
-You will check these predictions against your own hardware in Labs 1 and 2.
+You will check these predictions against your own hardware in Labs 2 and 3.
 
 ### Task 4 — AI log
 
@@ -195,7 +195,7 @@ repository must contain:
 | --- | --- | --- |
 | 1 | `golden/rv32sim.py` | The completed simulator, with the Task 3 counters |
 | 2 | `rtl/alu.sv` | The completed ALU |
-| 3 | `docs/m0-report.pdf` | The workload report |
+| 3 | `docs/lab1-report.pdf` | The workload report |
 | 4 | `AI_LOG.md` | Your AI log |
 
 **File names are graded literally.** A file with the right contents under the

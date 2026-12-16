@@ -16,7 +16,7 @@ description: "Specifications, tools and the platform used by every CSCE 614 lab.
 | Tool | Used for |
 | --- | --- |
 | Icarus Verilog | Simulating SystemVerilog with cocotb |
-| Verilator | Fast simulation of the full core, from Lab 1 |
+| Verilator | Fast simulation of the full core, from Lab 2 |
 | cocotb | Python testbenches |
 | Yosys | Synthesis for area and logic depth |
 | `riscv64-unknown-elf-gcc` | Building test programs for RV32IM |
@@ -52,4 +52,4 @@ hexadecimal, except `N` and `CAUSE`, which are decimal.
 
 Writes to `x0` are not shown. For a load, the value after `ld[...]` is the raw
 memory value before sign extension. `tools/trace_diff.py` reports the first
-line where two traces differ: from Lab 1 on, that line is where debugging starts.
+line where two traces differ: from Lab 2 on, that line is where debugging starts.
