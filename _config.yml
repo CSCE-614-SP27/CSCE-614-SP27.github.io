@@ -1,27 +1,24 @@
-title: CSCE 614 Computer Architecture
-description: Spring 2027, Texas A&M University. Build an out-of-order RISC-V processor, one milestone at a time.
-theme: just-the-docs
-url: https://csce-614-sp27.github.io
-color_scheme: light
-search_enabled: true
-heading_anchors: true
-back_to_top: true
-back_to_top_text: "Back to top"
-aux_links:
-  "GitHub organization": "https://github.com/CSCE-614-SP27"
-footer_content: "CSCE 614, Spring 2027, Department of Computer Science and Engineering, Texas A&M University."
-callouts:
-  note:
-    title: Note
-    color: blue
-  warning:
-    title: Warning
-    color: yellow
-  ai:
-    title: AI use
-    color: purple
+title: CSCE 614
+description: Computer Architecture — Spring 2027
+lang: en
+
+# No remote theme. Layouts in _layouts/ and the design tokens in
+# assets/css/main.css are the whole design system - keeping it local means
+# a GitHub Pages build cannot silently restyle a handout.
+
+markdown: kramdown
+kramdown:
+  auto_ids: true          # stable heading anchors for deep links
+  toc_levels: 2..3        # section + subsection only; task lists stay out of the TOC
+  syntax_highlighter: rouge
+
+sass:
+  style: compressed
+
 exclude:
+  - README.md
+  - LAB-TEMPLATE.md
+  - tools
   - Gemfile
   - Gemfile.lock
-  - README.md
   - vendor
