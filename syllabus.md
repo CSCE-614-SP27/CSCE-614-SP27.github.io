@@ -38,4 +38,4 @@ See [AI in this course](ai). In short: AI tools are allowed on the project when 
 
 ## Late work
 
-Milestones are due at the times posted on Canvas. Each team has three late days for the semester, used one day at a time on M1 to M4. M0, the checkpoints of M3 and the final M4 deadline cannot be extended without a university-excused absence.
+All deadlines are firm: late work is not accepted. If a milestone is not finished by its deadline, submit what you have for partial credit. Make-up work for university-excused absences follows Student Rule 7.
