@@ -85,11 +85,11 @@ If any of these fail, the setup steps are in [Lab 1, section 3]({{ "/lab-1/" | r
 
 - Study the lecture examples and activities.
 - Review the Introduction to RISC-V (LFD110x) training and the textbook chapters on the schedule.
-- Study the labs. Make sure you understand the problems and your solutions to them, including every part of your team's core.
+- Study the labs. Make sure you understand the problems and your solutions to them, including every part of your own work.
 
 ## 6. Topics
 
-Exam 1 covers the first half of the course: Lectures 1–9 and Labs 1–3.
+Exam 1 covers the first half of the course: Lectures 1–9 and Labs 1–6.
 
 These are topics that may be included in Exam 1. The list is not
 exhaustive — it is here to help you review.
