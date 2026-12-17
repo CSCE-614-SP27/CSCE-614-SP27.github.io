@@ -133,8 +133,9 @@ specification is the authority on every corner case, especially signed
 division, `MULHSU` and shifts.
 
 `make test` must report **55 of 55 programs passed**. CoreMark prints "Errors
-detected" because it ran for less than 10 seconds; that is expected. Its four
-CRC lines must read `0xe9f5`, `0xe714`, `0x1fd7` and `0x8e3a`.
+detected" because it ran for less than 10 seconds; that is expected. Its five
+CRC lines must read `0xe9f5` (seedcrc), `0xe714` (crclist), `0x1fd7`
+(crcmatrix), `0x8e3a` (crcstate) and `0xe714` (crcfinal).
 
 Grading also runs **hidden random programs** and compares your commit trace with
 the reference line by line. Passing the public tests is necessary but not
