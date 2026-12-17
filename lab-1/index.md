@@ -7,11 +7,11 @@ course: "CSCE 614 · Computer Architecture"
 term: "Spring 2027"
 instructor: "David Kebo Houngninou"
 released: "Tuesday, January 19, 2027, 9:15 AM CT"
-due: "Monday, February 1, 2027, 11:59 PM CT"
+due: "Monday, January 25, 2027, 11:59 PM CT"
 released_short: "Tue Jan 19, 2027"
-due_short: "Mon Feb 1, 2027, 11:59 PM CT"
+due_short: "Mon Jan 25, 2027, 11:59 PM CT"
 published: true
-description: "Individual lab: build the RV32IM golden-model simulator your core will be checked against all semester, write a SystemVerilog ALU, and measure the benchmarks."
+description: "Individual lab: build the RV32IM golden-model simulator your core will be checked against all semester, count hazard events in the benchmarks, and direct a coding agent to test your simulator."
 ---
 
 <nav class="toc" aria-labelledby="toc-heading" markdown="1">
@@ -28,8 +28,8 @@ By the end of this lab you will be able to:
 
 1. Decode and execute every RV32IM instruction, including the corner cases of signed division and the high multiplies.
 2. Explain why a processor team keeps a golden model, and use a commit trace to compare two implementations.
-3. Write a combinational SystemVerilog module and test it with cocotb against a Python reference model.
-4. Characterise a workload and predict a pipeline's CPI from it with the CPU performance equation and Amdahl's law.
+3. Characterise a workload by counting the events that stall a pipeline.
+4. Direct a coding agent to write tests, and check its work against the specification.
 
 ## 2. Background
 
@@ -41,7 +41,7 @@ Your core will be checked against one all semester. In this lab you build it,
 so you know every instruction before you build it in hardware.
 
 This is the first lab of the semester project. You do every lab on your own,
-on your own core; only Lab 5, the research extension that is the final
+on your own core; only Lab 10, the research extension that is the final
 project, is done in pairs.
 
 ### 2.2 The platform
@@ -82,11 +82,11 @@ Choose one:
 - **VS Code with Docker.** Clone the repository, install the Dev Containers extension, and choose Reopen in Container.
 - **Native.** Install Python and Icarus Verilog, then run `pip install -r requirements.txt`.
 
-Check the setup. Both commands run and fail, because you have not written anything yet:
+Check the setup. `make test` runs and fails, because you have not written anything yet; `make verif` runs the one example test, which passes:
 
 ```bash
 make test
-make alu
+make verif
 ```
 
 ### 3.4 Repository layout
@@ -98,8 +98,8 @@ make alu
 | `tests/isa/` | 51 programs from the official riscv-tests suite, one per instruction |
 | `tests/bench/` | Four benchmarks: `matmul`, `qsort`, `crc32`, `coremark` |
 | `sw/` | Benchmark sources, startup code and link script |
-| `rtl/alu.sv` | The ALU you write in Task 2 |
-| `tb/test_alu.py` | Its cocotb tests: the Python `model` function is the specification |
+| `verif/test_golden.py` | Tests of the simulator that you write with a coding agent (Task 3) |
+| `docs/agent-review.md` | What the agent got wrong (Task 3) |
 | `tools/run_tests.py` | Runs every test program |
 | `tools/trace_diff.py` | Finds the first instruction where two commit traces differ |
 | `AI_LOG.md` | Your record of AI tool use |
@@ -140,53 +140,60 @@ Grading also runs **hidden random programs** and compares your commit trace with
 the reference line by line. Passing the public tests is necessary but not
 sufficient. Do not change the trace format.
 
-### Task 2 — The ALU
+### Task 2 — Count hazard events
 
-Complete `rtl/alu.sv` so that `make alu` passes both cocotb tests. If you have
-never written an HDL, work through the SystemVerilog material in the week 1 and
-week 2 lectures first.
-
-### Task 3 — Characterise the workloads
-
-Extend the simulator at the `TODO(Lab 1 part C)` hook so that `--stats` also counts,
-per 1,000 instructions:
+Extend the simulator at the `TODO(Lab 1 Task 2)` hook so that `--stats` also counts:
 
 1. **Load-use pairs:** a load immediately followed by an instruction that reads the loaded register. Write the helper `sources(insn)` for this. Count them as `events["load-use pair"]`.
 2. **Taken control transfers:** taken branches plus all jumps. Count them as `events["taken control transfer"]`.
 
-Then write a report of at most two pages, `docs/lab1-report.pdf`, that:
+`make stats` prints them for the four benchmarks. These are the events that
+stall the pipeline you build in Lab 3; you will meet the numbers again there.
 
-1. Gives the mix and both event rates for all four benchmarks, in one table.
-2. Uses the CPU performance equation to predict the CPI of a classic 5-stage pipeline for each benchmark. Assume a 1-cycle load-use stall, a 2-cycle penalty for every taken control transfer and single-cycle multiplies, and state any other assumption.
-3. Names the single change to that pipeline that would help each benchmark most, and by how much, using Amdahl's law.
+### Task 3 — Direct an agent, then check it
 
-You will check these predictions against your own hardware in Labs 2 and 3.
+Use a coding agent to write pytest tests of your simulator in
+`verif/test_golden.py`, following the worked example there: each test runs a
+few instructions and checks the result against the RISC-V manual. Check every
+expected value yourself before you keep a test. An agent that misreads the
+manual writes tests that pass on a wrong simulator. Run them with `make verif`.
 
-### Task 4 — AI log
+After the deadline the grader runs your tests against a correct simulator,
+where every test must pass, and against 10 hidden simulators with one bug
+each, where at least one test must fail. Your tests must check against the
+manual, not against files in `tests/`.
 
-You may use any AI tool on Tasks 1 to 3, including coding agents. Record each
-substantial use in `AI_LOG.md`: what you asked for, what it produced, what you
-changed and how you checked it. You will be asked in class, without devices, to
-decode instructions and to explain any line of your simulator.
+Then:
+
+1. In `docs/agent-review.md`, describe one thing the agent got wrong: what it
+   produced, how you found it, and what you changed, with at least 15 words in
+   each of the three fields.
+2. Record each substantial use of an AI tool in `AI_LOG.md`, with at least two
+   entries besides the example: what you asked for, what it produced, what you
+   changed and how you checked it.
+
+You may use any AI tool on every task. You will be asked in class, without
+devices, to decode instructions and to explain any line of your simulator.
 
 ### Grading
 
+All 100 points are scored by the autograder on every push; staff review every
+submission and may change a score that does not reflect the work.
+
 | Points | For |
 | --- | --- |
-| 20 | Task 1, public tests (proportional) |
-| 25 | Task 1, hidden trace tests (proportional) |
-| 5 | Task 1, readable code |
-| 15 | Task 2 |
-| 8 | Task 3, correct counts |
-| 10 | Task 3, CPI predictions with the reasoning shown |
-| 7 | Task 3, the Amdahl's-law argument |
-| 10 | Task 4 |
+| 25 | Task 1, public tests (proportional) |
+| 30 | Task 1, hidden trace tests (proportional) |
+| 20 | Task 2, load-use and taken counts on the four benchmarks (proportional) |
+| 5 | Task 3, your tests pass on a correct simulator and catch a bug |
+| 10 | Task 3, your tests catch each of 10 buggy simulators (proportional) |
+| 5 | Task 3, `docs/agent-review.md` describes an agent error |
+| 5 | Task 3, `AI_LOG.md` has at least two entries besides the example |
 
-The autograder scores 68 of these points on every push: the public tests, the
-hidden traces, the ALU against its own tests, and your Task 3 counts on the four
-benchmarks. It runs your simulator on its own copies of the programs. The other
-32 points are graded by hand. `make grade` runs the parts of the autograder that
-need no hidden files.
+The autograder runs your simulator on its own copies of the programs. The
+hidden traces, the counts and the buggy simulators are scored after the
+deadline, so a push before then shows at most 35. `make grade` runs the parts
+of the autograder that need no hidden files.
 
 ## 6. Deliverables
 
@@ -195,9 +202,9 @@ repository must contain:
 
 | # | Path | Description |
 | --- | --- | --- |
-| 1 | `golden/rv32sim.py` | The completed simulator, with the Task 3 counters |
-| 2 | `rtl/alu.sv` | The completed ALU |
-| 3 | `docs/lab1-report.pdf` | The workload report |
+| 1 | `golden/rv32sim.py` | The completed simulator, with the Task 2 counters |
+| 2 | `verif/test_golden.py` | Your agent-written tests |
+| 3 | `docs/agent-review.md` | Your review of an agent error |
 | 4 | `AI_LOG.md` | Your AI log |
 
 **File names are graded literally.** A file with the right contents under the
@@ -217,9 +224,8 @@ academic integrity policy.
 ## 8. In-class checks
 
 In-class activities may check this lab. Each is done individually and without
-AI tools. They ask about your own simulator and ALU, for example what your
-simulator does with one instruction, or what your ALU outputs for a given
-operation and pair of operands.
+AI tools. They ask about your own simulator, for example what it does with one
+instruction, or which events it counts in a short instruction sequence.
 
 Your Lab 1 grade is your lab score multiplied by min(1, A ÷ 70%), where A is
 your average score on this lab's in-class activities. With an average of 70% or
