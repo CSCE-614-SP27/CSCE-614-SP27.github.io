@@ -48,7 +48,7 @@ project, is done in pairs.
 
 Programs are linked at `0x80000000`, print by storing bytes to `0x10000000`,
 and end by writing to the `tohost` symbol. The commit trace prints one line per
-retired instruction. Both are specified on the [References](../references/) page.
+retired instruction. Both are specified in the [Lab Setup and Submission Guide](../lab-guide/#14-the-platform).
 
 ### 2.3 What the simulator already does
 
