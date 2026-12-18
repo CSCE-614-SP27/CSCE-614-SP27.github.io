@@ -94,12 +94,12 @@ Exam 2 covers only the second half of the course: Lectures 10–14 and Labs 7–
 These are topics that may be included in Exam 2. The list is not
 exhaustive — it is here to help you review.
 
-- Out-of-order execution: renaming, the reorder buffer and recovery
+- The out-of-order core: the reorder buffer, the issue queue and recovery
 - Memory ordering and the load/store queue
-- Advanced caches, virtual memory and DRAM
-- Data-level parallelism: vector and SIMD
+- Prefetching, non-blocking caches, virtual memory and DRAM
+- Data-level parallelism: vectors, SIMD and GPUs
 - Thread-level parallelism: coherence and memory consistency
-- AI in hardware design and domain-specific accelerators
+- AI in hardware design (verifying agent-written RTL) and domain-specific accelerators
 
 ## 7. Testing Accommodations
 

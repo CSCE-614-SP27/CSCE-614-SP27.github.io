@@ -100,6 +100,7 @@ exhaustive — it is here to help you review.
 - Caches: organization, AMAT, write policies
 - Branch prediction
 - Tomasulo's algorithm and the reorder buffer
+- Register renaming: the map table, the free list and recovery
 - Speculation, recovery and precise exceptions
 
 ## 7. Testing Accommodations
