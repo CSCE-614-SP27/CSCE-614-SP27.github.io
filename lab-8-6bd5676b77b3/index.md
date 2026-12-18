@@ -1,0 +1,291 @@
+---
+layout: lab
+title: "Lab 8 — The Load/Store Queue"
+lab_number: 8
+lab_title: "The Load/Store Queue"
+course: "CSCE 614 · Computer Architecture"
+term: "Spring 2027"
+instructor: "David Kebo Houngninou"
+released: "Tuesday, March 30, 2027, 9:15 AM CT"
+due: "Monday, April 5, 2027, 11:59 PM CT"
+released_short: "Tue Mar 30, 2027"
+due_short: "Mon Apr 5, 2027, 11:59 PM CT"
+published: true
+listed: false
+description: "Individual lab: write the load/store queue of the out-of-order core, with early loads and store-to-load forwarding, and direct a coding agent to write test programs that catch memory-ordering bugs."
+---
+
+<nav class="toc" aria-labelledby="toc-heading" markdown="1">
+## On this page
+{: #toc-heading .toc__heading .no_toc}
+
+1. TOC
+{:toc}
+</nav>
+
+## 1. Objectives
+
+By the end of this lab you will be able to:
+
+1. Keep loads and stores in program order in a load/store queue while the rest of the core executes out of order.
+2. Let a load go to memory before older instructions commit, as soon as it is safe, and say exactly when it is safe.
+3. Forward a store's bytes to a younger load of any size and offset, and recognise when a store covers only part of a load.
+4. Keep memory correct across a flush: drop what was speculative, and keep the stores that have already committed.
+5. Direct a coding agent to write test programs that reach memory-ordering corner cases, and check that they do.
+
+## 2. Background
+
+### 2.1 What changes from Lab 7
+
+In Lab 7 the load/store queue was a given placeholder: only the oldest entry
+ever touched memory, a load waited until it was the oldest instruction in the
+whole core, and nothing was forwarded. Programs ran correctly, but every load
+paid for every older instruction. In this lab you write the real queue. The
+reorder buffer, the issue queue and the rest of the core are given: they are
+the Lab 7 reference.
+
+<figure class="diagram diagram--wide">
+  <div class="diagram-scroll" role="region" aria-label="Figure 1, the out-of-order core, Lab 8 (scrollable)">
+  <svg class="dut-diagram" viewBox="0 0 740 215" role="img" aria-labelledby="fig1-title fig1-desc">
+    <title id="fig1-title">The out-of-order core: five stages around the load/store queue you write</title>
+    <desc id="fig1-desc">Five stage boxes in a row from left to right: F fetch, D rename, S select, X execute, C commit, joined by arrows. An arrow labelled flush and redirect at commit goes from C back over the top to F. Under D is a plain box labelled rename, given. Under S is a plain box labelled issue queue, given. Under X is a shaded box labelled load/store queue, 16 entries, yours, with a two-way arrow to a box on its right labelled D-cache. Along the bottom, from under D to under C, is a long plain box labelled reorder buffer, given, with an arrow up into C.</desc>
+    <defs>
+      <marker id="fig1-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path class="arrow" d="M0,0 L10,5 L0,10 z"/>
+      </marker>
+    </defs>
+    <rect class="mod" x="20" y="40" width="100" height="44" rx="6"/>
+    <text class="mod-name" x="70" y="67" text-anchor="middle">F fetch</text>
+    <rect class="mod" x="160" y="40" width="110" height="44" rx="6"/>
+    <text class="mod-name" x="215" y="67" text-anchor="middle">D rename</text>
+    <rect class="mod" x="310" y="40" width="100" height="44" rx="6"/>
+    <text class="mod-name" x="360" y="67" text-anchor="middle">S select</text>
+    <rect class="mod" x="450" y="40" width="100" height="44" rx="6"/>
+    <text class="mod-name" x="500" y="67" text-anchor="middle">X execute</text>
+    <rect class="mod" x="590" y="40" width="130" height="44" rx="6"/>
+    <text class="mod-name" x="655" y="67" text-anchor="middle">C commit</text>
+    <path class="wire" d="M120,62 H160" marker-end="url(#fig1-arrow)"/>
+    <path class="wire" d="M270,62 H310" marker-end="url(#fig1-arrow)"/>
+    <path class="wire" d="M410,62 H450" marker-end="url(#fig1-arrow)"/>
+    <path class="wire" d="M550,62 H590" marker-end="url(#fig1-arrow)"/>
+    <path class="wire" d="M655,40 V18 H70 V40" marker-end="url(#fig1-arrow)"/>
+    <text class="note" x="362" y="13" text-anchor="middle">flush and redirect at commit</text>
+    <rect class="mod" x="160" y="100" width="110" height="48" rx="6"/>
+    <text class="port" x="215" y="120" text-anchor="middle">rename</text>
+    <text class="sub" x="215" y="138" text-anchor="middle">given (Lab 6)</text>
+    <rect class="mod" x="290" y="100" width="140" height="48" rx="6"/>
+    <text class="port" x="360" y="120" text-anchor="middle">issue queue</text>
+    <text class="sub" x="360" y="138" text-anchor="middle">given (Lab 7)</text>
+    <rect class="field f-tag" x="440" y="100" width="130" height="48"/>
+    <text class="port" x="505" y="120" text-anchor="middle">load/store queue</text>
+    <text class="sub" x="505" y="138" text-anchor="middle">16 entries, yours</text>
+    <rect class="mod" x="600" y="104" width="78" height="40" rx="6"/>
+    <text class="mod-name" x="639" y="129" text-anchor="middle">D-cache</text>
+    <path class="wire" d="M570,124 H600" marker-start="url(#fig1-arrow)" marker-end="url(#fig1-arrow)"/>
+    <rect class="mod" x="160" y="164" width="560" height="40" rx="6"/>
+    <text class="port" x="440" y="181" text-anchor="middle">reorder buffer</text>
+    <text class="sub" x="440" y="197" text-anchor="middle">32 entries, given (Lab 7)</text>
+    <path class="wire" d="M700,164 V84" marker-end="url(#fig1-arrow)"/>
+  </svg>
+  </div>
+  <figcaption>Figure 1 — The shaded structure is yours; everything they connect to is given. Instructions enter the reorder buffer in order at D and leave it in order at C, whatever order they execute in between.</figcaption>
+</figure>
+
+### 2.2 The specification
+
+The comment at the top of `rtl/lsq.sv` is the full specification. In short:
+
+| Part | Specification |
+| --- | --- |
+| Entries | 16, in program order, one per load or store, allocated at dispatch, up to two per cycle |
+| Addresses | the address-generation port writes an entry's address (and a store's data); a store is complete in the reorder buffer from then on |
+| Stores | written to the D-cache in program order, oldest first, only after they commit |
+| Loads | a load may go once its address and the address of every older store in the queue are known |
+| Forwarding | if the youngest older store that overlaps a load covers all of its bytes, the load takes them from that store and does not access the D-cache |
+| Partial overlap | if an older store covers only some of a load's bytes, the load waits until that store has been written |
+| Uncached loads | a load outside RAM (the console) waits until it is the oldest instruction in the core |
+| Flush | every entry that has not committed is removed; committed stores stay and are still written; a load access in flight finishes and its result is dropped |
+| D-cache port | as in Lab 4: one access at a time, held until `dc_ready` |
+
+### 2.3 Why each rule is there
+
+A load that goes before an older store's address is known might read memory
+that the store is about to change, so the queue waits for every older store
+address; a real processor would speculate and replay, which this lab does not
+ask for. A store cannot write the D-cache before it commits, because an older
+branch may still turn out to be mispredicted. Forwarding is what makes the
+first rule cheap: a load right after a store to the same bytes need not wait
+for the store to reach the cache. And because a flush can arrive while stores
+that have already committed are still waiting for the D-cache, the flush must
+keep them.
+
+### 2.4 The agentic part
+
+As in Lab 7, a coding agent writes test programs in `verif/agent/` (at most 6,
+each retiring at most 3,000 instructions) that run in lockstep with the golden
+model. In this lab they must reach memory-ordering cases: loads of every size
+and byte offset from a store that has not reached the D-cache; two stores to
+the same bytes before a load; a store whose address arrives late; a store that
+covers only part of a later load; stores on the wrong path of a mispredicted
+branch; and stores that commit in the same cycle as a flush. Agents write
+programs where the store has long since reached the cache before the load
+runs, so nothing is forwarded at all. The counters that `make agent` prints
+and the commit trace from `make run` show what a program really does.
+
+After the deadline the grader runs your programs on a correct processor, where
+every one must pass, and on 10 processors that each contain one load/store
+queue bug, where at least one program must fall out of lockstep.
+
+## 3. Environment setup
+
+### 3.1 Prerequisites
+
+The same as Lab 7: Python 3.11 or newer, Icarus Verilog 12 and the RISC-V cross
+compiler, or the dev container.
+
+### 3.2 Get your repository
+
+Lab 8 is an individual lab: accept the assignment to get your own repository.
+[Accept Lab 8 on Classroom 50](https://classroom50.org/CSCE-614-SP27/csce-614-sp27/assignments/lab-8/accept).
+
+### 3.3 Repository layout
+
+| Path | What it is |
+| --- | --- |
+| `rtl/lsq.sv` | Yours: one `TODO(Lab 8)` block |
+| `rtl/core.sv`, `rtl/rob.sv`, `rtl/issueq.sv` and the rest of `rtl/` | Given |
+| `tb/tb_top.sv` | Testbench: main memory with a 20-cycle latency, console, `tohost`, commit trace, counters |
+| `tools/rtlsim.py` | Builds the processor and runs programs in lockstep; prints the counters |
+| `tools/gen_pipeline.py` | Generates random programs; `make memorder` makes ten whose loads and stores overlap |
+| `tests/memorder/` | 10 random programs whose loads and stores overlap, some with late addresses, with their assembly source |
+| `tests/lsq/` | 2 load kernels, with their assembly source: many independent loads, and loads right after stores to the same bytes |
+| `tests/isa/`, `tests/hazard/`, `tests/cache/`, `tests/bench/` | As in Lab 7 |
+| `verif/agent/` | Your agent-written test programs: each `.S` and the `.elf` that `make agent` builds from it |
+| `docs/agent-review.md` | What the agent got wrong, and how you found it |
+
+## 4. Walkthrough
+
+### Part 1 — Run the starter
+
+```bash
+make quick
+```
+
+The starter compiles, and every program fails at once: the placeholder queue
+never has space, so no load or store is ever dispatched and the testbench
+stops the run when nothing retires.
+
+### Part 2 — A suggested order
+
+1. A queue that is correct and slow: the Lab 7 placeholder's behaviour, written by you. Every program passes.
+2. Early loads: a load goes as soon as every older store address is known. `ldsum` gets faster.
+3. Forwarding, then the wait on a partial overlap. `spill` gets faster, and `make memorder` finds the cases you missed.
+
+When a program fails, `make run P=...` keeps its commit trace in `build/run/`.
+The first instruction that differs from the golden model is usually a load;
+ask which store it should have seen.
+
+## 5. To-do
+
+### Task 1 — Complete the load/store queue
+
+Complete the `TODO(Lab 8)` block in `rtl/lsq.sv`. `make test` must report
+**every program passed**: the 51 riscv-tests, 10 hazard programs, 10 cache
+programs, 10 memory-ordering programs, 2 load kernels and 4 benchmarks. The
+grader also runs 20 hidden memory-ordering programs.
+
+### Task 2 — Performance
+
+Your cycles on each load kernel must be within 15% of the reference below,
+measured at a 20-cycle memory latency. A queue that is correct but as slow as
+the Lab 7 placeholder passes every program, so the two memory-ordering rows
+count in proportion to how many kernels are within 15%.
+
+| Program | Reference cycles | With the Lab 7 placeholder |
+| --- | --- | --- |
+| `tests/lsq/ldsum` (independent loads) | 21,968 | 58,739 |
+| `tests/lsq/spill` (a store, then a load of the same bytes) | 12,445 | 22,678 |
+
+The benchmarks gain much less: with the placeholder they are already within
+11% of the reference (with the placeholder against the reference: crc32
+45,555 against 44,231 cycles, matmul 64,155 against 60,139, qsort 42,862
+against 38,641), because the blocking D-cache
+and recovery at commit limit them more than the order of loads does.
+
+### Task 3 — Direct an agent to test the queue
+
+1. **Programs.** Have a coding agent write test programs in `verif/agent/`:
+   at most 6 `.S` files, each retiring at most 3,000 instructions, built from
+   `verif/agent/example.S`. Aim them at the cases in section 2.4. Run
+   `make agent`, which assembles each program and runs it in lockstep, and
+   commit both the `.S` and the `.elf` files. Delete `example.S` and
+   `example.elf` once your own programs exist: an edited copy of the example
+   counts as one of your six, and only the first six programs, in name order,
+   are used. The unchanged example is ignored.
+2. **Check them.** Use the commit trace that `make run` keeps to confirm that
+   each program reaches the case it is meant to: for forwarding, that the load
+   really runs while the store is still in the queue. The surest check is to
+   break that case in a copy of your queue and see the program fail.
+3. **Review.** In `docs/agent-review.md`, describe one thing the agent got
+   wrong: what it produced, how you found it, and what you changed. Each of the
+   three answers needs at least 15 words.
+4. **Log.** Record each substantial use of an AI tool in `AI_LOG.md`, at least
+   two entries besides the example.
+
+You must be able to explain any line of your load/store queue without a
+device; the in-class checks in section 8 test exactly that.
+
+### Grading
+
+| Points | For |
+| --- | --- |
+| 10 | Task 1, riscv-tests in lockstep (proportional) |
+| 10 | Task 1, the three graded benchmarks in lockstep (proportional) |
+| 15 | Task 1, memory-ordering programs in lockstep (proportional), scaled by the fraction of load kernels within 15% |
+| 20 | Task 1, hidden memory-ordering programs in lockstep (proportional), scaled the same way |
+| 20 | Task 2, each load kernel within 15% of the reference cycles |
+| 5 | Task 3, your programs pass on a correct processor and catch at least one buggy one |
+| 10 | Task 3, your programs catch each of the 10 buggy processors (proportional) |
+| 5 | Task 3, `docs/agent-review.md` describes an agent error |
+| 5 | Task 3, `AI_LOG.md` has at least two entries besides the example |
+
+The autograder scores all 100 points, with its own testbench and its own
+copies of the programs. The hidden programs and the agent-program rows are
+scored after the deadline, when every submission is regraded. Staff review
+every submission and may adjust a score that does not reflect the work.
+`make grade` runs the parts of the autograder that need no hidden files.
+
+## 6. Deliverables
+
+Commit and push all of your changes to your repository. It must contain:
+
+| # | Path | Description |
+| --- | --- | --- |
+| 1 | `rtl/lsq.sv` | The load/store queue |
+| 2 | `verif/agent/*.S`, `verif/agent/*.elf` | Your agent-written test programs |
+| 3 | `docs/agent-review.md` | The agent error you found |
+| 4 | `AI_LOG.md` | Your AI log |
+
+**File names are graded literally.** A file with the right contents under the
+wrong name receives no credit.
+
+## 7. Getting help
+
+- **Public questions** — post on the course Discord server. Most setup problems
+  have already been answered there.
+- **Private questions** — email the TA or the instructor.
+- **Office hours and help sessions** — see the syllabus for times.
+
+You may discuss this lab conceptually with other students. The design you
+submit must be your own work. See the syllabus for the full collaboration and
+academic integrity policy.
+
+## 8. In-class checks
+
+In-class activities may check this lab. Each is done individually and without AI tools. They
+ask about your own design, for example which loads of a short program take
+their value from a store, or which load your queue sends to the D-cache first.
+
+Your Lab 8 grade is your lab score multiplied by min(1, A ÷ 70%), where A is
+your average score on this lab's in-class activities. With an average of 70% or
+more you keep your full lab score.

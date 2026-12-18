@@ -1,0 +1,272 @@
+---
+layout: lab
+title: "Lab 5 — Branch Prediction"
+lab_number: 5
+lab_title: "Branch Prediction"
+course: "CSCE 614 · Computer Architecture"
+term: "Spring 2027"
+instructor: "David Kebo Houngninou"
+released: "Tuesday, February 23, 2027, 9:15 AM CT"
+due: "Monday, March 1, 2027, 11:59 PM CT"
+released_short: "Tue Feb 23, 2027"
+due_short: "Mon Mar 1, 2027, 11:59 PM CT"
+published: true
+listed: false
+description: "Individual lab: replace the not-taken placeholder with a branch target buffer and 2-bit counters, measure what it saves on real benchmarks, and direct a coding agent to write model-based tests that catch predictor bugs."
+---
+
+<nav class="toc" aria-labelledby="toc-heading" markdown="1">
+## On this page
+{: #toc-heading .toc__heading .no_toc}
+
+1. TOC
+{:toc}
+</nav>
+
+## 1. Objectives
+
+By the end of this lab you will be able to:
+
+1. Build a branch target buffer (BTB) and a table of 2-bit saturating counters, and explain what each one predicts.
+2. Follow a predictor specification exactly enough that its misprediction counts on real programs match a reference.
+3. Measure what branch prediction saves on a pipelined processor with caches, and explain where the remaining mispredictions come from.
+4. Check a design against a model: write, with a coding agent, a small Python model of a specification and cocotb tests that compare the design with it cycle by cycle.
+5. Check the model itself against the specification, because a test is only as right as the model behind it.
+
+## 2. Background
+
+### 2.1 What changes from Lab 4
+
+In Lab 4 the predictor, `rtl/bpred.sv`, was a placeholder that never
+predicted taken. Every taken branch and every jump paid the 2-cycle redirect
+from EX. On the four benchmarks that is between 18,858 (qsort) and 44,407
+(crc32) taken branches and jumps each.
+
+The core already uses the predictor. In IF it gives the fetch address to
+`bpred`, and if `pred_taken` is 1 the next fetch comes from `pred_target`
+instead of pc+4. In EX it resolves the branch or jump, and redirects fetch
+only when the prediction was wrong: the direction, or the target. Every branch
+and jump that leaves EX also trains the predictor through the `upd_*` port.
+
+In this lab you write the predictor. Nothing else in the processor changes:
+`rtl/core.sv`, the caches and the rest are the Lab 4 reference.
+
+### 2.2 Two tables
+
+The predictor has to answer two questions about the instruction being
+fetched, before it has even been decoded.
+
+1. **Is it a taken control transfer, and where does it go?** A branch target
+   buffer remembers, for each branch or jump that was taken, its address (the
+   tag) and its target. If the fetch address hits in the BTB, the instruction
+   is a known branch or jump, and the BTB gives its target.
+2. **Will this branch be taken this time?** A table of 2-bit saturating
+   counters, indexed by the fetch address, gives the direction. A counter
+   counts up when its branch is taken and down when it is not, and stops at 0
+   and 3. Values 2 and 3 predict taken. Two outcomes in a row are needed to
+   change the prediction of a branch that was strongly biased, so the single
+   not-taken outcome at the end of a loop does not flip it.
+
+A jump (JAL or JALR) is always taken, so a BTB hit on a jump predicts taken
+whatever its counter says.
+
+Both tables are indexed by a few bits of the pc, so two branches can share a
+counter or fight over a BTB entry. Sharing a counter is **aliasing**: the two
+branches train the same counter. The BTB tag stops a branch from using
+another branch's target, but the counters have no tag.
+
+### 2.3 The specification
+
+The sizes and the update rules are fixed, because the grader compares your
+misprediction counts with the reference on four benchmarks.
+
+| Part | Specification |
+| --- | --- |
+| BTB | 64 entries, direct mapped, index `pc[7:2]`, tag `pc[31:8]`; each entry holds valid, tag, target and a jump bit |
+| Counters | 256 two-bit counters, index `pc[9:2]`, all reset to 1 (weakly not taken), no tag |
+| Lookup (combinational, IF) | taken = the BTB holds `pc` and (the entry is a jump, or the counter is 2 or 3); target = the entry's target |
+| Update (clock edge, from EX) | a conditional branch moves its counter one step toward its outcome, saturating at 0 and 3; a taken branch or a jump writes its BTB entry; a not-taken branch neither allocates nor removes a BTB entry |
+
+The header of `rtl/bpred.sv` gives the same specification next to the ports.
+A lookup and an update in the same cycle are independent: the lookup sees the
+tables as they were before the clock edge.
+
+### 2.4 What is given and what is yours
+
+| Part | File | Status |
+| --- | --- | --- |
+| The processor: top level, core, caches, ALU, register file, multiply/divide | `rtl/cpu.sv`, `rtl/core.sv`, `rtl/icache.sv`, `rtl/dcache.sv`, `rtl/alu.sv`, `rtl/regfile.sv`, `rtl/muldiv.sv` | Given, the Lab 4 reference |
+| The branch predictor | `rtl/bpred.sv` | **Yours** |
+| The predictor's tests | `verif/test_bpred.py` | **Yours**, with a coding agent |
+
+### 2.5 The agentic part
+
+In this lab the agent writes **tests of a unit**, as in Lab 2, not programs.
+`verif/test_bpred.py` is a cocotb test file that drives `bpred` directly. The
+strongest tests compare the design with a model: a Python class of a few dozen
+lines that holds the two tables, answers a lookup and applies an update. Drive
+random streams of lookups and updates into both, and compare `pred_taken`
+(and `pred_target` whenever `pred_taken` is 1) every cycle.
+
+An agent writes such a model quickly, and gets it subtly wrong just as quickly:
+counters that reset to 0, a not-taken branch that allocates a BTB entry, an
+index taken from the wrong bits. When the model and the design disagree, decide
+from the specification which one is wrong before you change either. Random
+streams also need pcs chosen so that the interesting cases happen at all: two
+branches that share a counter, or two that share a BTB index with different
+tags. Directed tests are still the clearest way to check one rule at a time.
+
+After the deadline the grader runs your tests on a correct predictor, where
+every test must pass, and on 10 predictors that each contain one bug, where at
+least one test must fail.
+
+## 3. Environment setup
+
+### 3.1 Prerequisites
+
+Python 3.11 or newer with cocotb (`pip install -r requirements.txt`), and
+Icarus Verilog 12, or the dev container. The RISC-V cross compiler is needed
+only to rebuild the benchmarks.
+
+### 3.2 Get your repository
+
+Lab 5 is an individual lab: accept the assignment to get your own repository.
+[Accept Lab 5 on Classroom 50](https://classroom50.org/CSCE-614-SP27/csce-614-sp27/assignments/lab-5/accept).
+
+### 3.3 Repository layout
+
+| Path | What it is |
+| --- | --- |
+| `rtl/bpred.sv` | The predictor. You write it. |
+| `rtl/cpu.sv`, `rtl/core.sv` and the other modules | The Lab 4 processor. Given. |
+| `tb/test_bpred.py`, `tb/run.py` | The grader's four public predictor tests, and the script that runs a cocotb test file |
+| `tb/tb_top.sv` | Processor testbench: main memory with a 20-cycle latency, console, `tohost`, commit trace, counters |
+| `tools/rtlsim.py` | Builds the processor and runs programs in lockstep; prints the counters, including `mispredict` |
+| `tests/isa/`, `tests/hazard/`, `tests/cache/`, `tests/bench/` | As in Lab 4 |
+| `verif/test_bpred.py` | Your agent-written predictor tests |
+| `docs/agent-review.md` | What the agent got wrong, and how you found it |
+
+## 4. Walkthrough
+
+### Part 1 — Run the starter
+
+```bash
+make bpred
+make bench
+```
+
+The starter's predictor is the Lab 4 placeholder, so `make bpred` fails all
+four public tests: none of them can pass while nothing is predicted taken.
+`make bench` runs the four benchmarks in lockstep, and every one passes,
+because a predictor that is always wrong about taken branches is slow, not
+incorrect: EX catches every misprediction. The last field on each line is the
+number of mispredictions, for example:
+
+```text
+PASS  qsort.elf   cycles 218955  instret 134386  CPI 1.629  imiss 77  dmiss 359  dwb 93  ctrl 30800  mispredict 18858
+```
+
+`ctrl` counts the branches and jumps that left EX; `mispredict` counts those
+for which fetch had gone the wrong way.
+
+### Part 2 — A suggested order
+
+1. **The BTB alone, for jumps.** Predict taken on every BTB hit whose entry is
+   a jump. `jump_hits_after_one_update` and `tag_must_match` pass.
+2. **The counters.** Add the 256 counters and the full lookup rule. All four
+   public tests pass.
+3. **The benchmarks.** `make bench` must still pass every program, now with
+   the misprediction counts of section 5.
+4. **The agent's tests**, alongside steps 1 and 2: the model is a second,
+   independent reading of the same specification.
+
+## 5. To-do
+
+### Task 1 — Build the predictor
+
+Complete the `TODO(Lab 5)` block in `rtl/bpred.sv`. `make bpred` must pass
+**4 of 4** tests, and `make bench` must pass all four benchmarks with no more
+than 2% above these misprediction counts, which the specification fixes:
+
+| Benchmark | Mispredictions | Cycles | Cycles in Lab 4 |
+| --- | --- | --- | --- |
+| coremark | 7,534 | 713,982 | 781,490 |
+| crc32 | 4,413 | 381,165 | 461,155 |
+| matmul | 1,295 | 1,300,814 | 1,360,626 |
+| qsort | 7,776 | 196,787 | 218,955 |
+
+The grader also runs five tests of its own that compare your predictor with
+the specification on random streams of lookups and updates.
+
+### Task 2 — Direct an agent to test the predictor
+
+1. **Tests.** Have a coding agent write cocotb tests in `verif/test_bpred.py`,
+   starting from the example in it: a model of the specification and random
+   streams compared against it, and directed tests of single rules (section
+   2.5). Run them with `make verif`.
+2. **Check them.** Read the agent's model against section 2.3 line by line.
+   The surest check of a test is to break the rule it tests in a copy of your
+   predictor and see the test fail.
+3. **Review.** In `docs/agent-review.md`, describe one thing the agent got
+   wrong: what it produced, how you found it, and what you changed. Each of the
+   three answers needs at least 15 words.
+4. **Log.** Record each substantial use of an AI tool in `AI_LOG.md`, at least
+   two entries besides the example.
+
+Your tests must not read the grader's files or the reference design; check
+against the specification. You must be able to explain any line of your
+predictor without a device; the in-class checks in section 8 test exactly that.
+
+### Grading
+
+| Points | For |
+| --- | --- |
+| 15 | Task 1, the four public predictor tests (proportional) |
+| 30 | Task 1, the grader's five random tests against the specification (proportional) |
+| 30 | Task 1, each benchmark in lockstep with no more than 2% above the misprediction count above (proportional) |
+| 5 | Task 2, your tests pass on a correct predictor and catch at least one buggy one |
+| 10 | Task 2, your tests catch each of the 10 buggy predictors (proportional) |
+| 5 | Task 2, `docs/agent-review.md` describes an agent error |
+| 5 | Task 2, `AI_LOG.md` has at least two entries besides the example |
+
+The autograder scores all 100 points. It takes only `rtl/bpred.sv` from your
+repository for the predictor and benchmark rows, and builds it into its own
+copy of the Lab 4 processor. The random tests and the agent-test rows are
+scored after the deadline, when every submission is regraded. Staff review
+every submission and may adjust a score that does not reflect the work.
+
+## 6. Deliverables
+
+Commit and push all of your changes to your repository. It must contain:
+
+| # | Path | Description |
+| --- | --- | --- |
+| 1 | `rtl/bpred.sv` | The branch predictor |
+| 2 | `verif/test_bpred.py` | Your agent-written predictor tests |
+| 3 | `docs/agent-review.md` | The agent error you found |
+| 4 | `AI_LOG.md` | Your AI log |
+
+**File names are graded literally.** A file with the right contents under the
+wrong name receives no credit.
+
+## 7. Getting help
+
+- **Public questions** — post on the course Discord server. Most setup problems
+  have already been answered there.
+- **Private questions** — email the TA or the instructor.
+- **Office hours and help sessions** — see the syllabus for times.
+
+You may discuss this lab conceptually with other students. The design you
+submit must be your own work. See the syllabus for the full collaboration and
+academic integrity policy.
+
+## 8. In-class checks
+
+In-class activities may check this lab. Each is done individually and without
+AI tools. They ask about your own predictor, for example what it predicts for
+each iteration of a short loop, or which two branches of a program share a
+counter.
+
+Your Lab 5 grade is your lab score multiplied by min(1, A ÷ 70%), where A is
+your average score on this lab's in-class activities. With an average of 70% or
+more you keep your full lab score.
