@@ -23,4 +23,4 @@ pairs, is a research extension of it.
 
 - [Labs](labs/)
 - [Exams](exams/)
-- [References](references/)
+- [Lab setup guide and references](references/)
