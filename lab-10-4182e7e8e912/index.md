@@ -282,13 +282,3 @@ You may discuss ideas with other pairs. The design and the paper you submit
 must be your pair's own work. See the syllabus for the full collaboration
 and academic integrity policy.
 
-## 8. In-class checks
-
-In-class activities may check the project. Each is done **individually** and without AI tools. They ask about your pair's
-own extension, for example what it does on a short instruction sequence, or
-why one of your workloads did not speed up. Both partners must be able to
-answer.
-
-Your Lab 10 grade is your project score multiplied by min(1, A ÷ 70%), where A
-is your own average on this project's in-class activities. With an average of
-70% or more you keep the full project score.

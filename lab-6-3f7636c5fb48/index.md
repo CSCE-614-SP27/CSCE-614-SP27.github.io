@@ -227,8 +227,7 @@ same kind, generated from the same model with other random streams.
 
 Your tests must not read the grader's files or the test files in `tests/`;
 check against the specification. You must be able to explain any line of your
-rename unit without a device; the in-class checks in section 8 test exactly
-that.
+rename unit without a device.
 
 ### Grading
 
@@ -271,13 +270,3 @@ You may discuss this lab conceptually with other students. The design you
 submit must be your own work. See the syllabus for the full collaboration and
 academic integrity policy.
 
-## 8. In-class checks
-
-In-class activities may check this lab. Each is done individually and without
-AI tools. They ask about your own rename unit, for example the physical
-registers a short sequence of instructions is given, or the free list after a
-flush.
-
-Your Lab 6 grade is your lab score multiplied by min(1, A ÷ 70%), where A is
-your average score on this lab's in-class activities. With an average of 70% or
-more you keep your full lab score.

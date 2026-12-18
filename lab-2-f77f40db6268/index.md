@@ -176,8 +176,7 @@ tests are your only check of the results before then.
    two entries besides the example.
 
 You may use any AI tool for Tasks 1 and 2 as well, as long as you log it. You
-must be able to explain every line of your RTL without a device; the in-class
-checks in section 8 test exactly that.
+must be able to explain every line of your RTL without a device.
 
 ### Grading
 
@@ -223,12 +222,3 @@ You may discuss this lab conceptually with other students. The design you
 submit must be your own work. See the syllabus for the full collaboration and
 academic integrity policy.
 
-## 8. In-class checks
-
-In-class activities may check this lab. Each is done individually and without
-AI tools. They ask about your own design, for example what your unit computes
-for a given pair of operands, or why a step of the divide loop is needed.
-
-Your Lab 2 grade is your lab score multiplied by min(1, A ÷ 70%), where A is
-your average score on this lab's in-class activities. With an average of 70% or
-more you keep your full lab score.

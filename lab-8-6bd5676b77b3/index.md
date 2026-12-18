@@ -233,7 +233,7 @@ and recovery at commit limit them more than the order of loads does.
    two entries besides the example.
 
 You must be able to explain any line of your load/store queue without a
-device; the in-class checks in section 8 test exactly that.
+device.
 
 ### Grading
 
@@ -280,12 +280,3 @@ You may discuss this lab conceptually with other students. The design you
 submit must be your own work. See the syllabus for the full collaboration and
 academic integrity policy.
 
-## 8. In-class checks
-
-In-class activities may check this lab. Each is done individually and without AI tools. They
-ask about your own design, for example which loads of a short program take
-their value from a store, or which load your queue sends to the D-cache first.
-
-Your Lab 8 grade is your lab score multiplied by min(1, A ÷ 70%), where A is
-your average score on this lab's in-class activities. With an average of 70% or
-more you keep your full lab score.

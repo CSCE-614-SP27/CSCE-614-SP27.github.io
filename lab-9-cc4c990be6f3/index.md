@@ -77,8 +77,7 @@ Copilot, Cursor, or a model through your own API key from any provider. The
 course does not provide accounts or keys, and you should never commit a key
 to your repository. Log every substantial use in `AI_LOG.md`.
 
-You must be able to explain every line you submit, without a device. The
-in-class checks for this lab ask about your own expander and your own tests.
+You must be able to explain every line you submit, without a device.
 
 ## 3. Environment setup
 
@@ -236,13 +235,3 @@ expander, the tests and the review you submit must be your own work, with
 the AI use logged. See the syllabus for the full collaboration and academic
 integrity policy.
 
-## 8. In-class checks
-
-In-class activities may check this lab. Each is done
-individually and without AI tools. They ask about your own expander and
-tests, for example how one halfword expands, or which of your tests would
-catch a given bug.
-
-Your Lab 9 grade is your lab score multiplied by min(1, A ÷ 70%), where A is
-your average on this lab's in-class activities. With an average of 70% or
-more you keep the full lab score.

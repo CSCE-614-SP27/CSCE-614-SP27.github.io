@@ -222,12 +222,3 @@ You may discuss this lab conceptually with classmates. The implementation you
 submit must be your own work. See the syllabus for the full collaboration and
 academic integrity policy.
 
-## 8. In-class checks
-
-In-class activities may check this lab. Each is done individually and without
-AI tools. They ask about your own simulator, for example what it does with one
-instruction, or which events it counts in a short instruction sequence.
-
-Your Lab 1 grade is your lab score multiplied by min(1, A ÷ 70%), where A is
-your average score on this lab's in-class activities. With an average of 70% or
-more you keep your full lab score.
