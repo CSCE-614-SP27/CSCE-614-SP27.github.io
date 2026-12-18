@@ -66,6 +66,48 @@ holds its newest value. After renaming, `li` writes a different physical
 register from `mul`, so it and the last `add` can run while the `mul` is still
 busy.
 
+<figure class="diagram diagram--wide">
+  <div class="diagram-scroll" role="region" aria-label="Figure 1, the example before and after renaming (scrollable)">
+  <svg class="dut-diagram" viewBox="0 0 720 250" role="img" aria-labelledby="l6a-title l6a-desc">
+    <title id="l6a-title">The four instructions of the example before and after renaming, starting from reset</title>
+    <desc id="l6a-desc">A table with four rows. mul x5, x1, x2 becomes mul p32, p1, p2. add x6, x5, x3 becomes add p33, p32, p3. li x5, 7 becomes li p34, 7. add x7, x5, x4 becomes add p35, p34, p4. An arrow labelled true dependence joins p32 in the first row to p32 in the second, and another joins p34 in the third row to p34 in the fourth. A note says the free list hands out p32, p33, p34, p35 in order.</desc>
+    <defs>
+      <marker id="l6a-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path class="arrow" d="M0,0 L10,5 L0,10 z"/>
+      </marker>
+    </defs>
+    <text class="name" x="30" y="30" text-anchor="start">architectural</text>
+    <text class="name" x="330" y="30" text-anchor="start">after renaming</text>
+    <rect class="mod" x="20" y="48" width="230" height="34" rx="4"/>
+    <text class="eq" x="32" y="70" text-anchor="start">mul  x5, x1, x2</text>
+    <path class="wire" d="M260,65 H320" marker-end="url(#l6a-arrow)"/>
+    <rect class="field f-index" x="320" y="48" width="230" height="34" rx="4"/>
+    <text class="eq" x="332" y="70" text-anchor="start">mul  p32, p1, p2</text>
+    <rect class="mod" x="20" y="92" width="230" height="34" rx="4"/>
+    <text class="eq" x="32" y="114" text-anchor="start">add  x6, x5, x3</text>
+    <path class="wire" d="M260,109 H320" marker-end="url(#l6a-arrow)"/>
+    <rect class="field f-index" x="320" y="92" width="230" height="34" rx="4"/>
+    <text class="eq" x="332" y="114" text-anchor="start">add  p33, p32, p3</text>
+    <rect class="mod" x="20" y="136" width="230" height="34" rx="4"/>
+    <text class="eq" x="32" y="158" text-anchor="start">li   x5, 7</text>
+    <path class="wire" d="M260,153 H320" marker-end="url(#l6a-arrow)"/>
+    <rect class="field f-index" x="320" y="136" width="230" height="34" rx="4"/>
+    <text class="eq" x="332" y="158" text-anchor="start">li   p34, 7</text>
+    <rect class="mod" x="20" y="180" width="230" height="34" rx="4"/>
+    <text class="eq" x="32" y="202" text-anchor="start">add  x7, x5, x4</text>
+    <path class="wire" d="M260,197 H320" marker-end="url(#l6a-arrow)"/>
+    <rect class="field f-index" x="320" y="180" width="230" height="34" rx="4"/>
+    <text class="eq" x="332" y="202" text-anchor="start">add  p35, p34, p4</text>
+    <path class="wire" d="M560,65 H600 V109 H560" marker-end="url(#l6a-arrow)"/>
+    <text class="note" x="610" y="92" text-anchor="start">true dependence</text>
+    <path class="wire" d="M560,153 H600 V197 H560" marker-end="url(#l6a-arrow)"/>
+    <text class="note" x="610" y="180" text-anchor="start">true dependence</text>
+    <text class="note" x="320" y="238" text-anchor="start">the free list hands out p32, p33, p34, p35 in order</text>
+  </svg>
+  </div>
+  <figcaption>Figure 1 — After renaming the two writes of x5 go to different registers, p32 and p34, so the li and the last add no longer wait for the mul; only the two true dependences remain, and they are now visible as shared register numbers.</figcaption>
+</figure>
+
 ### 2.3 The state
 
 - **The map table** (`rat`): for each architectural register, the physical
@@ -86,6 +128,53 @@ There are 64 physical registers. p0 is the constant zero: x0 always maps to
 it and it is always ready. After reset x1 to x31 map to p1 to p31, and the
 other 32 registers, p32 to p63, are on the free list.
 
+<figure class="diagram diagram--wide">
+  <div class="diagram-scroll" role="region" aria-label="Figure 2, the rename unit&#x27;s state (scrollable)">
+  <svg class="dut-diagram" viewBox="0 0 720 360" role="img" aria-labelledby="l6b-title l6b-desc">
+    <title id="l6b-title">The four pieces of state in the rename unit and what changes each one</title>
+    <desc id="l6b-desc">Rename on the left, commit on the right, and four state boxes between them: the map table rat, 32 entries, speculative; the free list, with a head and a tail; the ready bits, 64, one per physical register; and the committed map arat, 32 entries. Rename writes the new destination into rat and reads sources from it, takes registers from the head of the free list, and clears their ready bits. Commit writes cm_pd into arat and puts cm_old_pd on the tail of the free list. Wakeup sets a ready bit. A note says a flush copies arat into rat in one cycle and rebuilds the free list from the registers arat does not name.</desc>
+    <defs>
+      <marker id="l6b-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path class="arrow" d="M0,0 L10,5 L0,10 z"/>
+      </marker>
+    </defs>
+    <rect class="field f-tag" x="20" y="100" width="150" height="110" rx="6"/>
+    <text class="mod-name" x="95" y="152" text-anchor="middle">rename</text>
+    <text class="sub" x="95" y="172" text-anchor="middle">two per cycle</text>
+    <rect class="mod" x="280" y="16" width="200" height="60" rx="6"/>
+    <text class="mod-name" x="380.0" y="43.0" text-anchor="middle">rat</text>
+    <text class="sub" x="380.0" y="61.0" text-anchor="middle">map table, 32, speculative</text>
+    <rect class="mod" x="280" y="96" width="200" height="60" rx="6"/>
+    <text class="mod-name" x="380.0" y="123.0" text-anchor="middle">free list</text>
+    <text class="sub" x="380.0" y="141.0" text-anchor="middle">head: allocate · tail: free</text>
+    <rect class="mod" x="280" y="176" width="200" height="60" rx="6"/>
+    <text class="mod-name" x="380.0" y="203.0" text-anchor="middle">ready bits</text>
+    <text class="sub" x="380.0" y="221.0" text-anchor="middle">64, one per register</text>
+    <rect class="mod" x="280" y="256" width="200" height="60" rx="6"/>
+    <text class="mod-name" x="380.0" y="283.0" text-anchor="middle">arat</text>
+    <text class="sub" x="380.0" y="301.0" text-anchor="middle">committed map, 32</text>
+    <path class="wire" d="M170,112 H210 V36 H280" marker-end="url(#l6b-arrow)"/>
+    <text class="wlabel" x="214" y="28" text-anchor="start">new pd</text>
+    <path class="wire" d="M280,58 H235 V136 H170" marker-end="url(#l6b-arrow)"/>
+    <text class="wlabel" x="240" y="90" text-anchor="start">sources</text>
+    <path class="wire" d="M280,146 H250 V164 H170" marker-end="url(#l6b-arrow)"/>
+    <text class="wlabel" x="214" y="158" text-anchor="end">head</text>
+    <path class="wire" d="M170,198 H280" marker-end="url(#l6b-arrow)"/>
+    <text class="wlabel" x="225" y="190" text-anchor="middle">clear ready</text>
+    <rect class="mod" x="560" y="200" width="140" height="60" rx="6"/>
+    <text class="mod-name" x="630" y="236" text-anchor="middle">commit</text>
+    <path class="wire" d="M630,260 V286 H480" marker-end="url(#l6b-arrow)"/>
+    <text class="wlabel" x="560" y="280" text-anchor="middle">cm_pd</text>
+    <path class="wire" d="M600,200 V126 H480" marker-end="url(#l6b-arrow)"/>
+    <text class="wlabel" x="606" y="140" text-anchor="start">cm_old_pd to tail</text>
+    <path class="wire" d="M535,206 H480" marker-end="url(#l6b-arrow)"/>
+    <text class="wlabel" x="510" y="196" text-anchor="middle">wakeup</text>
+    <text class="note" x="360" y="348" text-anchor="middle">flush: rat ← arat in one cycle; free list rebuilt from the registers arat does not name</text>
+  </svg>
+  </div>
+  <figcaption>Figure 2 — Renaming changes only the speculative map, the head of the free list and the ready bits; commit changes only the committed map and the tail of the free list. That split is what lets a flush recover in one cycle by copying the committed map.</figcaption>
+</figure>
+
 ### 2.4 Two instructions per cycle
 
 The unit renames a group of two instructions in program order; slot 0 is the
@@ -97,6 +186,37 @@ first:
 - if both slots write the same register, slot 1's old mapping is slot 0's new
   register;
 - if both slots write, slot 1 takes the second register on the free list.
+
+<figure class="diagram diagram--wide">
+  <div class="diagram-scroll" role="region" aria-label="Figure 3, two dependent instructions in one group (scrollable)">
+  <svg class="dut-diagram" viewBox="0 0 720 210" role="img" aria-labelledby="l6c-title l6c-desc">
+    <title id="l6c-title">Renaming two dependent instructions in the same cycle</title>
+    <desc id="l6c-desc">Two slots side by side for one group. Slot 0, older: add x5, x1, x2 is given p32 from the head of the free list. Slot 1: sub x6, x5, x3. Its source x5 does not come from the map table, which still says p5, but from slot 0&#x27;s new register p32, and it is marked not ready. Slot 1 takes the second free register, p33.</desc>
+    <defs>
+      <marker id="l6c-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path class="arrow" d="M0,0 L10,5 L0,10 z"/>
+      </marker>
+    </defs>
+    <text class="name" x="170" y="26" text-anchor="middle">slot 0 (older)</text>
+    <text class="name" x="530" y="26" text-anchor="middle">slot 1</text>
+    <rect class="mod" x="40" y="40" width="260" height="40" rx="4"/>
+    <text class="eq" x="170" y="65" text-anchor="middle">add  x5, x1, x2</text>
+    <rect class="mod" x="400" y="40" width="260" height="40" rx="4"/>
+    <text class="eq" x="530" y="65" text-anchor="middle">sub  x6, x5, x3</text>
+    <rect class="field f-index" x="40" y="120" width="260" height="40" rx="4"/>
+    <text class="eq" x="170" y="145" text-anchor="middle">add  p32, p1, p2</text>
+    <rect class="field f-index" x="400" y="120" width="260" height="40" rx="4"/>
+    <text class="eq" x="530" y="145" text-anchor="middle">sub  p33, p32, p3</text>
+    <path class="wire" d="M170,80 V120" marker-end="url(#l6c-arrow)"/>
+    <path class="wire" d="M530,80 V120" marker-end="url(#l6c-arrow)"/>
+    <path class="wire" d="M300,140 H400" marker-end="url(#l6c-arrow)"/>
+    <text class="wlabel" x="350" y="132" text-anchor="middle">p32</text>
+    <text class="note" x="530" y="186" text-anchor="middle">x5 comes from slot 0, not the map table (p5); not ready</text>
+    <text class="note" x="170" y="186" text-anchor="middle">free list head: p32, then p33</text>
+  </svg>
+  </div>
+  <figcaption>Figure 3 — Slot 1 must see slot 0 as if slot 0 had already been renamed: a source written by slot 0 reads slot 0&#x27;s new register, which is never ready yet, and slot 1 takes the next register on the free list.</figcaption>
+</figure>
 
 ### 2.5 Recovery
 

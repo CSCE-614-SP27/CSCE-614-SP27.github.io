@@ -107,6 +107,94 @@ The comment at the top of `rtl/lsq.sv` is the full specification. In short:
 | Flush | every entry that has not committed is removed; committed stores stay and are still written; a load access in flight finishes and its result is dropped |
 | D-cache port | as in Lab 4: one access at a time, held until `dc_ready` |
 
+<figure class="diagram diagram--wide">
+  <div class="diagram-scroll" role="region" aria-label="Figure 2, how a load is handled (scrollable)">
+  <svg class="dut-diagram" viewBox="0 0 700 345" role="img" aria-labelledby="l8a-title l8a-desc">
+    <title id="l8a-title">How the load/store queue decides what a load does</title>
+    <desc id="l8a-desc">A chain of three questions with an outcome to the right of each. First: are the load&#x27;s own address and the address of every older store known? If not, the load waits. Second: does the youngest older store that overlaps it cover all of its bytes? If so, the load takes its bytes from that store and does not access the D-cache. Third: does an older store overlap only some of its bytes? If so, the load waits until that store has been written. Otherwise the load reads the D-cache. A note says a load outside RAM, the console, also waits until it is the oldest instruction.</desc>
+    <defs>
+      <marker id="l8a-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path class="arrow" d="M0,0 L10,5 L0,10 z"/>
+      </marker>
+    </defs>
+    <rect class="mod" x="20" y="20" width="380" height="44" rx="4"/>
+    <text class="sub" x="210" y="47" text-anchor="middle">own address and every older store address known?</text>
+    <path class="wire" d="M400,42 H450" marker-end="url(#l8a-arrow)"/>
+    <text class="wlabel" x="425" y="34" text-anchor="middle">no</text>
+    <rect class="mod" x="450" y="20" width="230" height="44" rx="4"/>
+    <text class="sub" x="565" y="47" text-anchor="middle">wait</text>
+    <path class="wire" d="M210,64 V100" marker-end="url(#l8a-arrow)"/>
+    <text class="wlabel" x="220" y="86" text-anchor="start">yes</text>
+    <rect class="mod" x="20" y="100" width="380" height="44" rx="4"/>
+    <text class="sub" x="210" y="127" text-anchor="middle">youngest overlapping older store covers all bytes?</text>
+    <path class="wire" d="M400,122 H450" marker-end="url(#l8a-arrow)"/>
+    <text class="wlabel" x="425" y="114" text-anchor="middle">yes</text>
+    <rect class="field f-index" x="450" y="100" width="230" height="44" rx="4"/>
+    <text class="sub" x="565" y="127" text-anchor="middle">forward from that store</text>
+    <text class="note" x="565" y="162" text-anchor="middle">no D-cache access</text>
+    <path class="wire" d="M210,144 V180" marker-end="url(#l8a-arrow)"/>
+    <text class="wlabel" x="220" y="166" text-anchor="start">no</text>
+    <rect class="mod" x="20" y="180" width="380" height="44" rx="4"/>
+    <text class="sub" x="210" y="207" text-anchor="middle">an older store overlaps only some bytes?</text>
+    <path class="wire" d="M400,202 H450" marker-end="url(#l8a-arrow)"/>
+    <text class="wlabel" x="425" y="194" text-anchor="middle">yes</text>
+    <rect class="mod" x="450" y="180" width="230" height="44" rx="4"/>
+    <text class="sub" x="565" y="207" text-anchor="middle">wait until that store is written</text>
+    <path class="wire" d="M210,224 V260" marker-end="url(#l8a-arrow)"/>
+    <text class="wlabel" x="220" y="246" text-anchor="start">no</text>
+    <rect class="field f-index" x="20" y="260" width="380" height="44" rx="4"/>
+    <text class="sub" x="210" y="287" text-anchor="middle">read the D-cache</text>
+    <text class="note" x="20" y="332" text-anchor="start">a load outside RAM (the console) also waits until it is the oldest instruction</text>
+  </svg>
+  </div>
+  <figcaption>Figure 2 — A load never guesses: it goes only when every older store&#x27;s address is known, and then exactly one of three things happens. Forwarding is the fast case, a partial overlap is the slow one, and no overlap at all is an ordinary cache read.</figcaption>
+</figure>
+
+<figure class="diagram diagram--wide">
+  <div class="diagram-scroll" role="region" aria-label="Figure 3, byte-level overlap between loads and older stores (scrollable)">
+  <svg class="dut-diagram" viewBox="0 0 700 215" role="img" aria-labelledby="l8b-title l8b-desc">
+    <title id="l8b-title">Three loads and the older stores they overlap, byte by byte</title>
+    <desc id="l8b-desc">Three panels, each with byte lanes 0x100 to 0x103. Panel 1: an older sw to 0x100 covers all four bytes; a later lb from 0x102 is covered and takes its byte from the store. Panel 2: an older sb to 0x101 covers one byte; a later lw from 0x100 is only partly covered and waits until the store is written. Panel 3: an older sw to 0x100 and a younger sh to 0x102; a later lh from 0x102 takes its bytes from the sh, the youngest store that overlaps it.</desc>
+    <defs>
+      <marker id="l8b-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path class="arrow" d="M0,0 L10,5 L0,10 z"/>
+      </marker>
+    </defs>
+    <text class="bit" x="44.0" y="22" text-anchor="middle">0x100</text>
+    <text class="bit" x="92.0" y="22" text-anchor="middle">0x101</text>
+    <text class="bit" x="140.0" y="22" text-anchor="middle">0x102</text>
+    <text class="bit" x="188.0" y="22" text-anchor="middle">0x103</text>
+    <rect class="field f-offset" x="20" y="32" width="192" height="26" rx="3"/>
+    <text class="port" x="116.0" y="49" text-anchor="middle">sw</text>
+    <rect class="field f-index" x="116" y="108" width="48" height="26" rx="3"/>
+    <text class="port" x="140.0" y="125" text-anchor="middle">lb</text>
+    <text class="name" x="116" y="172" text-anchor="middle">forward</text>
+    <text class="bit" x="274.0" y="22" text-anchor="middle">0x100</text>
+    <text class="bit" x="322.0" y="22" text-anchor="middle">0x101</text>
+    <text class="bit" x="370.0" y="22" text-anchor="middle">0x102</text>
+    <text class="bit" x="418.0" y="22" text-anchor="middle">0x103</text>
+    <rect class="field f-offset" x="298" y="32" width="48" height="26" rx="3"/>
+    <text class="port" x="322.0" y="49" text-anchor="middle">sb</text>
+    <rect class="field f-index" x="250" y="108" width="192" height="26" rx="3"/>
+    <text class="port" x="346.0" y="125" text-anchor="middle">lw</text>
+    <text class="name" x="346" y="172" text-anchor="middle">partial: wait</text>
+    <text class="bit" x="504.0" y="22" text-anchor="middle">0x100</text>
+    <text class="bit" x="552.0" y="22" text-anchor="middle">0x101</text>
+    <text class="bit" x="600.0" y="22" text-anchor="middle">0x102</text>
+    <text class="bit" x="648.0" y="22" text-anchor="middle">0x103</text>
+    <rect class="field f-offset" x="480" y="32" width="192" height="26" rx="3"/>
+    <text class="port" x="576.0" y="49" text-anchor="middle">sw (older)</text>
+    <rect class="field f-offset" x="576" y="66" width="96" height="26" rx="3"/>
+    <text class="port" x="624.0" y="83" text-anchor="middle">sh (younger)</text>
+    <rect class="field f-index" x="576" y="108" width="96" height="26" rx="3"/>
+    <text class="port" x="624.0" y="125" text-anchor="middle">lh</text>
+    <text class="name" x="576" y="172" text-anchor="middle">forward from sh</text>
+    <text class="note" x="20" y="202" text-anchor="start">stores above, the later load below</text>
+  </svg>
+  </div>
+  <figcaption>Figure 3 — What matters is bytes, not addresses: a byte load inside a word store is forwarded, a word load over a byte store is not. When several older stores overlap, only the youngest of them counts.</figcaption>
+</figure>
+
 ### 2.3 Why each rule is there
 
 A load that goes before an older store's address is known might read memory
@@ -118,6 +206,45 @@ first rule cheap: a load right after a store to the same bytes need not wait
 for the store to reach the cache. And because a flush can arrive while stores
 that have already committed are still waiting for the D-cache, the flush must
 keep them.
+
+<figure class="diagram diagram--wide">
+  <div class="diagram-scroll" role="region" aria-label="Figure 4, a flush and the committed stores (scrollable)">
+  <svg class="dut-diagram" viewBox="0 0 700 185" role="img" aria-labelledby="l8c-title l8c-desc">
+    <title id="l8c-title">What a flush removes from the load/store queue</title>
+    <desc id="l8c-desc">Two rows of queue entries, oldest on the left. Before the flush: sw committed, sb committed, lw, sw, lb, the last three not committed. After the flush: only the two committed stores remain, still waiting to be written to the D-cache.</desc>
+    <defs>
+      <marker id="l8c-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path class="arrow" d="M0,0 L10,5 L0,10 z"/>
+      </marker>
+    </defs>
+    <text class="name" x="20" y="30" text-anchor="start">before</text>
+    <text class="name" x="20" y="130" text-anchor="start">after flush</text>
+    <rect class="field f-offset" x="130" y="12" width="90" height="30" rx="3"/>
+    <text class="eq" x="175" y="32" text-anchor="middle">sw</text>
+    <text class="bit" x="175" y="58" text-anchor="middle">committed</text>
+    <rect class="field f-offset" x="130" y="112" width="90" height="30" rx="3"/>
+    <text class="eq" x="175" y="132" text-anchor="middle">sw</text>
+    <rect class="field f-offset" x="230" y="12" width="90" height="30" rx="3"/>
+    <text class="eq" x="275" y="32" text-anchor="middle">sb</text>
+    <text class="bit" x="275" y="58" text-anchor="middle">committed</text>
+    <rect class="field f-offset" x="230" y="112" width="90" height="30" rx="3"/>
+    <text class="eq" x="275" y="132" text-anchor="middle">sb</text>
+    <rect class="mod" x="330" y="12" width="90" height="30" rx="3"/>
+    <text class="eq" x="375" y="32" text-anchor="middle">lw</text>
+    <text class="bit" x="375" y="58" text-anchor="middle"></text>
+    <rect class="mod" x="430" y="12" width="90" height="30" rx="3"/>
+    <text class="eq" x="475" y="32" text-anchor="middle">sw</text>
+    <text class="bit" x="475" y="58" text-anchor="middle"></text>
+    <rect class="mod" x="530" y="12" width="90" height="30" rx="3"/>
+    <text class="eq" x="575" y="32" text-anchor="middle">lb</text>
+    <text class="bit" x="575" y="58" text-anchor="middle"></text>
+    <path class="wire" d="M380,70 V104" marker-end="url(#l8c-arrow)"/>
+    <text class="wlabel" x="390" y="92" text-anchor="start">flush</text>
+    <text class="note" x="130" y="170" text-anchor="start">committed stores stay and are still written, oldest first</text>
+  </svg>
+  </div>
+  <figcaption>Figure 4 — A committed store is already part of the program&#x27;s history even if it has not reached the cache yet, so a flush that arrives in the meantime must keep it and write it; only the younger, uncommitted entries vanish.</figcaption>
+</figure>
 
 ### 2.4 The agentic part
 

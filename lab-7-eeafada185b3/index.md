@@ -132,6 +132,122 @@ alone; an instruction behind a mispredicted branch is on the wrong path and
 must never commit. A flush empties the buffer in the same cycle as the commit
 that causes it.
 
+<figure class="diagram diagram--wide">
+  <div class="diagram-scroll" role="region" aria-label="Figure 2, the reorder buffer as a ring (scrollable)">
+  <svg class="dut-diagram" viewBox="0 0 700 190" role="img" aria-labelledby="l7a-title l7a-desc">
+    <title id="l7a-title">The reorder buffer: 32 entries in a circular buffer with a head and a tail</title>
+    <desc id="l7a-desc">A row of 32 numbered entries, 0 to 31. Entries 5 to 11 are occupied and shaded; entries 5, 6, 8 and 9 are marked C for complete. An arrow labelled head points at entry 5 and one labelled tail points at entry 12, the first free entry. Notes say dispatch allocates at tail and tail plus 1, commit retires from head and head plus 1, and each entry records complete, exc, cause, redirect and solo.</desc>
+    <defs>
+      <marker id="l7a-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path class="arrow" d="M0,0 L10,5 L0,10 z"/>
+      </marker>
+    </defs>
+    <rect class="mod" x="30" y="60" width="20" height="30" rx="0"/>
+    <text class="bit" x="40.0" y="106" text-anchor="middle">0</text>
+    <rect class="mod" x="50" y="60" width="20" height="30" rx="0"/>
+    <rect class="mod" x="70" y="60" width="20" height="30" rx="0"/>
+    <rect class="mod" x="90" y="60" width="20" height="30" rx="0"/>
+    <rect class="mod" x="110" y="60" width="20" height="30" rx="0"/>
+    <text class="bit" x="120.0" y="106" text-anchor="middle">4</text>
+    <rect class="field f-index" x="130" y="60" width="20" height="30" rx="0"/>
+    <text class="port" x="140.0" y="80" text-anchor="middle">C</text>
+    <text class="bit" x="140.0" y="106" text-anchor="middle">5</text>
+    <rect class="field f-index" x="150" y="60" width="20" height="30" rx="0"/>
+    <text class="port" x="160.0" y="80" text-anchor="middle">C</text>
+    <rect class="field f-index" x="170" y="60" width="20" height="30" rx="0"/>
+    <rect class="field f-index" x="190" y="60" width="20" height="30" rx="0"/>
+    <text class="port" x="200.0" y="80" text-anchor="middle">C</text>
+    <text class="bit" x="200.0" y="106" text-anchor="middle">8</text>
+    <rect class="field f-index" x="210" y="60" width="20" height="30" rx="0"/>
+    <text class="port" x="220.0" y="80" text-anchor="middle">C</text>
+    <rect class="field f-index" x="230" y="60" width="20" height="30" rx="0"/>
+    <rect class="field f-index" x="250" y="60" width="20" height="30" rx="0"/>
+    <rect class="mod" x="270" y="60" width="20" height="30" rx="0"/>
+    <text class="bit" x="280.0" y="106" text-anchor="middle">12</text>
+    <rect class="mod" x="290" y="60" width="20" height="30" rx="0"/>
+    <rect class="mod" x="310" y="60" width="20" height="30" rx="0"/>
+    <rect class="mod" x="330" y="60" width="20" height="30" rx="0"/>
+    <rect class="mod" x="350" y="60" width="20" height="30" rx="0"/>
+    <text class="bit" x="360.0" y="106" text-anchor="middle">16</text>
+    <rect class="mod" x="370" y="60" width="20" height="30" rx="0"/>
+    <rect class="mod" x="390" y="60" width="20" height="30" rx="0"/>
+    <rect class="mod" x="410" y="60" width="20" height="30" rx="0"/>
+    <rect class="mod" x="430" y="60" width="20" height="30" rx="0"/>
+    <text class="bit" x="440.0" y="106" text-anchor="middle">20</text>
+    <rect class="mod" x="450" y="60" width="20" height="30" rx="0"/>
+    <rect class="mod" x="470" y="60" width="20" height="30" rx="0"/>
+    <rect class="mod" x="490" y="60" width="20" height="30" rx="0"/>
+    <rect class="mod" x="510" y="60" width="20" height="30" rx="0"/>
+    <text class="bit" x="520.0" y="106" text-anchor="middle">24</text>
+    <rect class="mod" x="530" y="60" width="20" height="30" rx="0"/>
+    <rect class="mod" x="550" y="60" width="20" height="30" rx="0"/>
+    <rect class="mod" x="570" y="60" width="20" height="30" rx="0"/>
+    <rect class="mod" x="590" y="60" width="20" height="30" rx="0"/>
+    <text class="bit" x="600.0" y="106" text-anchor="middle">28</text>
+    <rect class="mod" x="610" y="60" width="20" height="30" rx="0"/>
+    <rect class="mod" x="630" y="60" width="20" height="30" rx="0"/>
+    <rect class="mod" x="650" y="60" width="20" height="30" rx="0"/>
+    <text class="bit" x="660.0" y="106" text-anchor="middle">31</text>
+    <text class="wlabel" x="140.0" y="24" text-anchor="middle">head</text>
+    <path class="wire" d="M140.0,30 V58" marker-end="url(#l7a-arrow)"/>
+    <text class="wlabel" x="280.0" y="24" text-anchor="middle">tail</text>
+    <path class="wire" d="M280.0,30 V58" marker-end="url(#l7a-arrow)"/>
+    <text class="note" x="30" y="132" text-anchor="start">dispatch: allocate entries tail and tail + 1 (alloc_idx), up to two per cycle</text>
+    <text class="note" x="30" y="152" text-anchor="start">commit: retire head, and head + 1 when the rule allows</text>
+    <text class="note" x="30" y="172" text-anchor="start">each entry records complete, exc, cause, redirect, solo</text>
+  </svg>
+  </div>
+  <figcaption>Figure 2 — Instructions enter at the tail and leave from the head, both in program order, so the buffer always holds the in-flight instructions oldest first starting at the head, however they complete in between. Here the head is complete and so is the entry after it, so both can commit this cycle; entry 7 is not, so nothing behind it can.</figcaption>
+</figure>
+
+<figure class="diagram diagram--wide">
+  <div class="diagram-scroll" role="region" aria-label="Figure 3, the commit rule case by case (scrollable)">
+  <svg class="dut-diagram" viewBox="0 0 700 250" role="img" aria-labelledby="l7b-title l7b-desc">
+    <title id="l7b-title">When the reorder buffer commits two, one or no instructions</title>
+    <desc id="l7b-desc">Five rows, each showing the head entry, the entry after it, and how many commit. Row 1: head complete, next complete: two commit. Row 2: head complete, next not complete: one. Row 3: head complete and redirects, next complete but on the wrong path: one, and the flush removes the next entry. Row 4: head complete, next complete but traps: one; the trap commits alone in slot 0 next cycle. Row 5: head not complete, next complete: none.</desc>
+    <defs>
+      <marker id="l7b-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path class="arrow" d="M0,0 L10,5 L0,10 z"/>
+      </marker>
+    </defs>
+    <text class="name" x="160" y="24" text-anchor="middle">head</text>
+    <text class="name" x="390" y="24" text-anchor="middle">head + 1</text>
+    <text class="name" x="520" y="24" text-anchor="start">commits</text>
+    <text class="bit" x="30" y="62" text-anchor="middle">1</text>
+    <rect class="field f-index" x="60" y="40" width="200" height="32" rx="4"/>
+    <text class="eq" x="160" y="61" text-anchor="middle">complete</text>
+    <rect class="field f-index" x="290" y="40" width="200" height="32" rx="4"/>
+    <text class="eq" x="390" y="61" text-anchor="middle">complete</text>
+    <text class="eq" x="520" y="61" text-anchor="start">2</text>
+    <text class="bit" x="30" y="104" text-anchor="middle">2</text>
+    <rect class="field f-index" x="60" y="82" width="200" height="32" rx="4"/>
+    <text class="eq" x="160" y="103" text-anchor="middle">complete</text>
+    <rect class="mod" x="290" y="82" width="200" height="32" rx="4"/>
+    <text class="eq" x="390" y="103" text-anchor="middle">not complete</text>
+    <text class="eq" x="520" y="103" text-anchor="start">1</text>
+    <text class="bit" x="30" y="146" text-anchor="middle">3</text>
+    <rect class="field f-index" x="60" y="124" width="200" height="32" rx="4"/>
+    <text class="eq" x="160" y="145" text-anchor="middle">complete, redirects</text>
+    <rect class="mod" x="290" y="124" width="200" height="32" rx="4"/>
+    <text class="eq" x="390" y="145" text-anchor="middle">complete (wrong path)</text>
+    <text class="eq" x="520" y="145" text-anchor="start">1, then flush</text>
+    <text class="bit" x="30" y="188" text-anchor="middle">4</text>
+    <rect class="field f-index" x="60" y="166" width="200" height="32" rx="4"/>
+    <text class="eq" x="160" y="187" text-anchor="middle">complete</text>
+    <rect class="field f-index" x="290" y="166" width="200" height="32" rx="4"/>
+    <text class="eq" x="390" y="187" text-anchor="middle">complete, traps</text>
+    <text class="eq" x="520" y="187" text-anchor="start">1; trap next cycle</text>
+    <text class="bit" x="30" y="230" text-anchor="middle">5</text>
+    <rect class="mod" x="60" y="208" width="200" height="32" rx="4"/>
+    <text class="eq" x="160" y="229" text-anchor="middle">not complete</text>
+    <rect class="field f-index" x="290" y="208" width="200" height="32" rx="4"/>
+    <text class="eq" x="390" y="229" text-anchor="middle">complete</text>
+    <text class="eq" x="520" y="229" text-anchor="start">0</text>
+  </svg>
+  </div>
+  <figcaption>Figure 3 — The second commit slot is the exception, not the rule: it needs both entries complete, no trap in either and no redirect at the head. An entry behind a mispredicted branch is on the wrong path, so it must be flushed, never committed.</figcaption>
+</figure>
+
 ### 2.4 The issue queue
 
 The issue queue holds renamed instructions until their source registers are
@@ -142,6 +258,70 @@ picks, among the entries whose sources are both ready, the two oldest ALU
 instructions, the oldest multiply or divide (only when the unit is free) and
 the oldest load or store. The core feeds this cycle's ALU selections back as
 wakeup tags, so a dependent ALU instruction issues in the very next cycle.
+
+<figure class="diagram diagram--wide">
+  <div class="diagram-scroll" role="region" aria-label="Figure 4, one cycle of issue queue selection (scrollable)">
+  <svg class="dut-diagram" viewBox="0 0 700 300" role="img" aria-labelledby="l7c-title l7c-desc">
+    <title id="l7c-title">One cycle of selection in the issue queue, with the ROB head at entry 30</title>
+    <desc id="l7c-desc">A table of six issue queue entries in no particular order, with columns class, rob, age, r1, r2 and selected. Age is rob minus 30, modulo 32. ALU rob 31, age 1, both ready: selected as alu 0. ALU rob 2, age 4, both ready: alu 1. ALU rob 29, age 31, both ready: not selected, it is the youngest of three ready ALU entries. ALU rob 0, age 2, r2 is 0: waits. MDU rob 1, age 3, both ready, unit free: selected as mdu. MEM rob 3, age 5, both ready: selected as mem.</desc>
+    <defs>
+      <marker id="l7c-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path class="arrow" d="M0,0 L10,5 L0,10 z"/>
+      </marker>
+    </defs>
+    <text class="name" x="60" y="30" text-anchor="middle">class</text>
+    <text class="name" x="150" y="30" text-anchor="middle">rob</text>
+    <text class="name" x="240" y="30" text-anchor="middle">age</text>
+    <text class="name" x="330" y="30" text-anchor="middle">r1</text>
+    <text class="name" x="400" y="30" text-anchor="middle">r2</text>
+    <text class="name" x="550" y="30" text-anchor="middle">selected</text>
+    <rect class="field f-index" x="20" y="44" width="640" height="28" rx="4"/>
+    <text class="eq" x="60" y="63" text-anchor="middle">ALU</text>
+    <text class="eq" x="150" y="63" text-anchor="middle">31</text>
+    <text class="eq" x="240" y="63" text-anchor="middle">1</text>
+    <text class="eq" x="330" y="63" text-anchor="middle">1</text>
+    <text class="eq" x="400" y="63" text-anchor="middle">1</text>
+    <text class="eq" x="550" y="63" text-anchor="middle">alu[0]</text>
+    <rect class="mod" x="20" y="80" width="640" height="28" rx="4"/>
+    <text class="eq" x="60" y="99" text-anchor="middle">ALU</text>
+    <text class="eq" x="150" y="99" text-anchor="middle">29</text>
+    <text class="eq" x="240" y="99" text-anchor="middle">31</text>
+    <text class="eq" x="330" y="99" text-anchor="middle">1</text>
+    <text class="eq" x="400" y="99" text-anchor="middle">1</text>
+    <text class="eq" x="550" y="99" text-anchor="middle">no: youngest</text>
+    <rect class="field f-index" x="20" y="116" width="640" height="28" rx="4"/>
+    <text class="eq" x="60" y="135" text-anchor="middle">MEM</text>
+    <text class="eq" x="150" y="135" text-anchor="middle">3</text>
+    <text class="eq" x="240" y="135" text-anchor="middle">5</text>
+    <text class="eq" x="330" y="135" text-anchor="middle">1</text>
+    <text class="eq" x="400" y="135" text-anchor="middle">1</text>
+    <text class="eq" x="550" y="135" text-anchor="middle">mem</text>
+    <rect class="mod" x="20" y="152" width="640" height="28" rx="4"/>
+    <text class="eq" x="60" y="171" text-anchor="middle">ALU</text>
+    <text class="eq" x="150" y="171" text-anchor="middle">0</text>
+    <text class="eq" x="240" y="171" text-anchor="middle">2</text>
+    <text class="eq" x="330" y="171" text-anchor="middle">1</text>
+    <text class="eq" x="400" y="171" text-anchor="middle">0</text>
+    <text class="eq" x="550" y="171" text-anchor="middle">no: r2 not ready</text>
+    <rect class="field f-index" x="20" y="188" width="640" height="28" rx="4"/>
+    <text class="eq" x="60" y="207" text-anchor="middle">ALU</text>
+    <text class="eq" x="150" y="207" text-anchor="middle">2</text>
+    <text class="eq" x="240" y="207" text-anchor="middle">4</text>
+    <text class="eq" x="330" y="207" text-anchor="middle">1</text>
+    <text class="eq" x="400" y="207" text-anchor="middle">1</text>
+    <text class="eq" x="550" y="207" text-anchor="middle">alu[1]</text>
+    <rect class="field f-index" x="20" y="224" width="640" height="28" rx="4"/>
+    <text class="eq" x="60" y="243" text-anchor="middle">MDU</text>
+    <text class="eq" x="150" y="243" text-anchor="middle">1</text>
+    <text class="eq" x="240" y="243" text-anchor="middle">3</text>
+    <text class="eq" x="330" y="243" text-anchor="middle">1</text>
+    <text class="eq" x="400" y="243" text-anchor="middle">1</text>
+    <text class="eq" x="550" y="243" text-anchor="middle">mdu (unit free)</text>
+    <text class="note" x="20" y="280" text-anchor="start">age = (rob - rob_head) mod 32, smaller is older; rob_head = 30</text>
+  </svg>
+  </div>
+  <figcaption>Figure 4 — Age is the distance from the ROB head, not the entry&#x27;s position in the queue or its raw ROB index: rob 29 has the smallest index but is the youngest instruction here, because the buffer has wrapped. Only entries with both sources ready compete.</figcaption>
+</figure>
 
 ### 2.5 What is given and what is yours
 

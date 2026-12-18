@@ -107,6 +107,102 @@ that module: its ports, its timing, and the order in which it does things.
 `tools/dcache_model.py` is the D-cache specification written as a program; run
 it on any program to see the miss and write-back counts your counters must show.
 
+<figure class="diagram diagram--wide">
+  <div class="diagram-scroll" role="region" aria-label="Figure 2, the address split of each cache (scrollable)">
+  <svg class="dut-diagram" viewBox="0 0 720 190" role="img" aria-labelledby="l4b-title l4b-desc">
+    <title id="l4b-title">How each cache splits an address into tag, index and offset</title>
+    <desc id="l4b-desc">Two 32-bit addresses drawn with bit 31 on the left. I-cache: tag in bits 31 to 12, index in bits 11 to 4 selecting one of 256 lines, offset in bits 3 to 0 selecting a byte in the 16-byte line. D-cache: tag in bits 31 to 11, index in bits 10 to 4 selecting one of 128 sets, offset in bits 3 to 0.</desc>
+    <defs>
+      <marker id="l4b-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path class="arrow" d="M0,0 L10,5 L0,10 z"/>
+      </marker>
+    </defs>
+    <text class="name" x="70" y="52" text-anchor="end">I-cache</text>
+    <rect class="field f-tag" x="90" y="32" width="380" height="32" rx="0"/>
+    <text class="port" x="280.0" y="52.0" text-anchor="middle">tag  [31:12]</text>
+    <text class="bit" x="92" y="28" text-anchor="start">31</text>
+    <text class="bit" x="468" y="28" text-anchor="end">12</text>
+    <rect class="field f-index" x="470" y="32" width="152" height="32" rx="0"/>
+    <text class="port" x="546.0" y="52.0" text-anchor="middle">index [11:4]</text>
+    <text class="bit" x="472" y="28" text-anchor="start">11</text>
+    <text class="bit" x="620" y="28" text-anchor="end">4</text>
+    <rect class="field f-offset" x="622" y="32" width="76" height="32" rx="0"/>
+    <text class="port" x="660.0" y="52.0" text-anchor="middle">offset</text>
+    <text class="bit" x="624" y="28" text-anchor="start">3</text>
+    <text class="bit" x="696" y="28" text-anchor="end">0</text>
+    <text class="note" x="546" y="82" text-anchor="middle">256 lines</text>
+    <text class="name" x="70" y="132" text-anchor="end">D-cache</text>
+    <rect class="field f-tag" x="90" y="112" width="399" height="32" rx="0"/>
+    <text class="port" x="289.5" y="132.0" text-anchor="middle">tag  [31:11]</text>
+    <text class="bit" x="92" y="108" text-anchor="start">31</text>
+    <text class="bit" x="487" y="108" text-anchor="end">11</text>
+    <rect class="field f-index" x="489" y="112" width="133" height="32" rx="0"/>
+    <text class="port" x="555.5" y="132.0" text-anchor="middle">index [10:4]</text>
+    <text class="bit" x="491" y="108" text-anchor="start">10</text>
+    <text class="bit" x="620" y="108" text-anchor="end">4</text>
+    <rect class="field f-offset" x="622" y="112" width="76" height="32" rx="0"/>
+    <text class="port" x="660.0" y="132.0" text-anchor="middle">offset</text>
+    <text class="bit" x="624" y="108" text-anchor="start">3</text>
+    <text class="bit" x="696" y="108" text-anchor="end">0</text>
+    <text class="note" x="555.5" y="162" text-anchor="middle">128 sets</text>
+    <text class="note" x="660" y="162" text-anchor="middle">byte in line</text>
+  </svg>
+  </div>
+  <figcaption>Figure 2 — Both caches have 16-byte lines, so the low four bits are the offset in both. The D-cache has half as many sets as the I-cache has lines, because each set holds two ways, so its index is one bit shorter and its tag one bit longer. Field shading is decorative: every field is named.</figcaption>
+</figure>
+
+<figure class="diagram diagram--wide">
+  <div class="diagram-scroll" role="region" aria-label="Figure 3, one D-cache set and the hit check (scrollable)">
+  <svg class="dut-diagram" viewBox="0 0 720 310" role="img" aria-labelledby="l4c-title l4c-desc">
+    <title id="l4c-title">Inside the D-cache: one set of two ways and the hit check</title>
+    <desc id="l4c-desc">The address&#x27;s index selects one of 128 sets. The set is drawn as two rows, way 0 and way 1, each with a valid bit V, a dirty bit D, a tag and 16 bytes of data, plus one LRU bit for the set. The address&#x27;s tag goes to two comparators, one per way; each comparator&#x27;s output is ANDed with that way&#x27;s valid bit to give hit 0 and hit 1. A hit in either way returns the data; a miss in both starts the miss sequence.</desc>
+    <defs>
+      <marker id="l4c-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path class="arrow" d="M0,0 L10,5 L0,10 z"/>
+      </marker>
+    </defs>
+    <text class="note" x="20" y="30" text-anchor="start">index [10:4] selects one of 128 sets</text>
+    <path class="wire" d="M90,40 V70" marker-end="url(#l4c-arrow)"/>
+    <text class="eq" x="70" y="95" text-anchor="end">way 0</text>
+    <rect class="mod" x="80" y="70" width="30" height="40" rx="0"/>
+    <text class="port" x="95.0" y="95" text-anchor="middle">V</text>
+    <rect class="mod" x="110" y="70" width="30" height="40" rx="0"/>
+    <text class="port" x="125.0" y="95" text-anchor="middle">D</text>
+    <rect class="mod" x="140" y="70" width="160" height="40" rx="0"/>
+    <text class="port" x="220.0" y="95" text-anchor="middle">tag [31:11]</text>
+    <rect class="mod" x="300" y="70" width="220" height="40" rx="0"/>
+    <text class="port" x="410.0" y="95" text-anchor="middle">data: 16 bytes</text>
+    <text class="eq" x="70" y="141" text-anchor="end">way 1</text>
+    <rect class="mod" x="80" y="116" width="30" height="40" rx="0"/>
+    <text class="port" x="95.0" y="141" text-anchor="middle">V</text>
+    <rect class="mod" x="110" y="116" width="30" height="40" rx="0"/>
+    <text class="port" x="125.0" y="141" text-anchor="middle">D</text>
+    <rect class="mod" x="140" y="116" width="160" height="40" rx="0"/>
+    <text class="port" x="220.0" y="141" text-anchor="middle">tag [31:11]</text>
+    <rect class="mod" x="300" y="116" width="220" height="40" rx="0"/>
+    <text class="port" x="410.0" y="141" text-anchor="middle">data: 16 bytes</text>
+    <rect class="field f-offset" x="530" y="70" width="60" height="86" rx="0"/>
+    <text class="port" x="560" y="108" text-anchor="middle">LRU</text>
+    <text class="sub" x="560" y="126" text-anchor="middle">1 bit</text>
+    <rect class="mod" x="130" y="190" width="200" height="50" rx="6"/>
+    <text class="port" x="230.0" y="212.0" text-anchor="middle">way 0 tag = ?</text>
+    <text class="sub" x="230.0" y="230.0" text-anchor="middle">and way 0 V = 1</text>
+    <path class="wire" d="M230,240 V258" marker-end="url(#l4c-arrow)"/>
+    <text class="port" x="230" y="274" text-anchor="middle">hit 0</text>
+    <rect class="mod" x="410" y="190" width="200" height="50" rx="6"/>
+    <text class="port" x="510.0" y="212.0" text-anchor="middle">way 1 tag = ?</text>
+    <text class="sub" x="510.0" y="230.0" text-anchor="middle">and way 1 V = 1</text>
+    <path class="wire" d="M510,240 V258" marker-end="url(#l4c-arrow)"/>
+    <text class="port" x="510" y="274" text-anchor="middle">hit 1</text>
+    <text class="note" x="370" y="172" text-anchor="middle">address tag</text>
+    <path class="wire" d="M370,180 V215 H330" marker-end="url(#l4c-arrow)"/>
+    <path class="wire" d="M370,215 H410" marker-end="url(#l4c-arrow)"/>
+    <text class="note" x="370" y="300" text-anchor="middle">a miss in both ways starts the miss sequence</text>
+  </svg>
+  </div>
+  <figcaption>Figure 3 — A hit needs a valid way whose tag matches. Each way carries a dirty bit because the cache is write-back: a store only marks the line, and memory is updated when the line is evicted. The LRU bit names the way to evict when both are valid.</figcaption>
+</figure>
+
 ### 2.3 What is given and what is yours
 
 | Part | File | Status |
@@ -124,6 +220,47 @@ specification. The core in `rtl/core.sv` is the Lab 3 reference, already
 adapted to fetch through the I-cache and to the predictor ports. If you prefer
 your own Lab 3 core, you may adapt it instead, as long as it keeps the ports
 `cpu` expects.
+
+<figure class="diagram diagram--wide">
+  <div class="diagram-scroll" role="region" aria-label="Figure 4, the D-cache miss sequence (scrollable)">
+  <svg class="dut-diagram" viewBox="0 0 720 230" role="img" aria-labelledby="l4d-title l4d-desc">
+    <title id="l4d-title">What the D-cache does on a miss</title>
+    <desc id="l4d-desc">A flow from left to right. Lookup: if a valid way&#x27;s tag matches, ready in the same cycle. If not, choose the victim: an invalid way, way 0 before way 1, otherwise the LRU way. If the victim is dirty, write it back, which takes 20 cycles until mem_ack. Then read the missing line, 20 cycles. Then retry the access, which now hits. An access that crosses into a second line repeats the miss steps for that line.</desc>
+    <defs>
+      <marker id="l4d-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path class="arrow" d="M0,0 L10,5 L0,10 z"/>
+      </marker>
+    </defs>
+    <rect class="mod" x="10" y="70" width="124" height="70" rx="6"/>
+    <text class="port" x="72.0" y="102.0" text-anchor="middle">lookup</text>
+    <text class="sub" x="72.0" y="120.0" text-anchor="middle">tag check</text>
+    <rect class="mod" x="152" y="70" width="124" height="70" rx="6"/>
+    <text class="port" x="214.0" y="102.0" text-anchor="middle">victim</text>
+    <text class="sub" x="214.0" y="120.0" text-anchor="middle">invalid way,</text>
+    <text class="sub" x="214.0" y="134.0" text-anchor="middle">else LRU way</text>
+    <path class="wire" d="M134,105 H152" marker-end="url(#l4d-arrow)"/>
+    <rect class="mod" x="294" y="70" width="124" height="70" rx="6"/>
+    <text class="port" x="356.0" y="102.0" text-anchor="middle">write back</text>
+    <text class="sub" x="356.0" y="120.0" text-anchor="middle">only if dirty</text>
+    <text class="sub" x="356.0" y="134.0" text-anchor="middle">20 cycles</text>
+    <path class="wire" d="M276,105 H294" marker-end="url(#l4d-arrow)"/>
+    <rect class="mod" x="436" y="70" width="124" height="70" rx="6"/>
+    <text class="port" x="498.0" y="102.0" text-anchor="middle">read line</text>
+    <text class="sub" x="498.0" y="120.0" text-anchor="middle">20 cycles</text>
+    <path class="wire" d="M418,105 H436" marker-end="url(#l4d-arrow)"/>
+    <rect class="mod" x="578" y="70" width="124" height="70" rx="6"/>
+    <text class="port" x="640.0" y="102.0" text-anchor="middle">access</text>
+    <text class="sub" x="640.0" y="120.0" text-anchor="middle">hits, ready</text>
+    <path class="wire" d="M560,105 H578" marker-end="url(#l4d-arrow)"/>
+    <path class="wire" d="M72,140 V190 H638 V140" marker-end="url(#l4d-arrow)"/>
+    <text class="note" x="355" y="184" text-anchor="middle">hit: ready in the same cycle</text>
+    <text class="note" x="152" y="98" text-anchor="middle">miss</text>
+    <path class="wire" d="M497,70 V40 H213 V70" marker-end="url(#l4d-arrow)"/>
+    <text class="note" x="355" y="32" text-anchor="middle">an access that crosses into a second line repeats for it</text>
+  </svg>
+  </div>
+  <figcaption>Figure 4 — A clean miss costs one memory round trip; a dirty one costs two, because the victim is written back before the missing line is read. Memory serves one request at a time, so the two never overlap.</figcaption>
+</figure>
 
 ### 2.4 The agentic part
 

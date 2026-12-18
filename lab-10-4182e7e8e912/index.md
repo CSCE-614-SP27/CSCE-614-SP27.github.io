@@ -110,6 +110,43 @@ cycles. Your headline number is the **geometric mean** of the five. A
 mechanism that helps one workload a lot and the others not at all is normal;
 say so in the paper.
 
+<figure class="diagram diagram--wide">
+  <div class="diagram-scroll" role="region" aria-label="Figure 1, the baseline and extension builds (scrollable)">
+  <svg class="dut-diagram" viewBox="0 0 700 260" role="img" aria-labelledby="l10a-title l10a-desc">
+    <title id="l10a-title">How the baseline and the extension are built and compared</title>
+    <desc id="l10a-desc">One box labelled rtl/ feeds two builds. Compiled without LAB10_EXT it is the baseline, the Lab 8 core; compiled with LAB10_EXT it is the extension. Both run the same five workloads, crc32, matmul, qsort, ldsum and spill, and report cycles. For each workload the speedup is baseline cycles divided by extension cycles, and the headline number is the geometric mean of the five speedups.</desc>
+    <defs>
+      <marker id="l10a-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path class="arrow" d="M0,0 L10,5 L0,10 z"/>
+      </marker>
+    </defs>
+    <rect class="mod" x="20" y="95" width="120" height="60" rx="6"/>
+    <text class="mod-name" x="80.0" y="130.0" text-anchor="middle">rtl/</text>
+    <path class="wire" d="M140,115 H180 V55 H220" marker-end="url(#l10a-arrow)"/>
+    <path class="wire" d="M140,135 H180 V195 H220" marker-end="url(#l10a-arrow)"/>
+    <rect class="mod" x="220" y="25" width="190" height="60" rx="6"/>
+    <text class="mod-name" x="315.0" y="52.0" text-anchor="middle">baseline</text>
+    <text class="sub" x="315.0" y="70.0" text-anchor="middle">without LAB10_EXT</text>
+    <rect class="field f-index" x="220" y="165" width="190" height="60" rx="6"/>
+    <text class="mod-name" x="315.0" y="192.0" text-anchor="middle">extension</text>
+    <text class="sub" x="315.0" y="210.0" text-anchor="middle">with LAB10_EXT</text>
+    <rect class="mod" x="470" y="40" width="130" height="150" rx="6"/>
+    <text class="port" x="535" y="64" text-anchor="middle">five workloads</text>
+    <text class="eq" x="535" y="90" text-anchor="middle">crc32</text>
+    <text class="eq" x="535" y="110" text-anchor="middle">matmul</text>
+    <text class="eq" x="535" y="130" text-anchor="middle">qsort</text>
+    <text class="eq" x="535" y="150" text-anchor="middle">ldsum</text>
+    <text class="eq" x="535" y="170" text-anchor="middle">spill</text>
+    <path class="wire" d="M410,55 H440 V80 H470" marker-end="url(#l10a-arrow)"/>
+    <path class="wire" d="M410,195 H440 V170 H470" marker-end="url(#l10a-arrow)"/>
+    <path class="wire" d="M600,115 H630" marker-end="url(#l10a-arrow)"/>
+    <text class="port" x="636" y="119" text-anchor="start">speedup</text>
+    <text class="note" x="410" y="250" text-anchor="middle">speedup = baseline cycles ÷ extension cycles; headline = geometric mean of the five</text>
+  </svg>
+  </div>
+  <figcaption>Figure 1 — Because both cores come from the same source with one switch between them, any difference in cycles is caused by the extension and nothing else; a speedup below 1 on some workload is a result to report, not to hide.</figcaption>
+</figure>
+
 ## 3. Environment setup
 
 ### 3.1 Prerequisites
@@ -155,6 +192,36 @@ The make targets:
 | `make grade` | The autograder's local checks | A few minutes |
 
 ## 4. Walkthrough
+
+<figure class="diagram diagram--wide">
+  <div class="diagram-scroll" role="region" aria-label="Figure 2, the project timeline (scrollable)">
+  <svg class="dut-diagram" viewBox="0 0 700 120" role="img" aria-labelledby="l10b-title l10b-desc">
+    <title id="l10b-title">The project&#x27;s three milestones on a timeline</title>
+    <desc id="l10b-desc">A horizontal timeline from Tuesday April 13, when the project is released, to Monday May 3, when it is due. Marks at Friday April 16, baseline set up and passing, and Tuesday April 20, proposal pushed. The stretch from April 20 to May 3 is labelled build and measure.</desc>
+    <defs>
+      <marker id="l10b-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path class="arrow" d="M0,0 L10,5 L0,10 z"/>
+      </marker>
+    </defs>
+    <path class="wire" d="M40,50 L660,50"/>
+    <rect class="field f-index" x="257.0" y="44" width="403.0" height="12" rx="2"/>
+    <text class="sub" x="458.5" y="102" text-anchor="middle">build and measure</text>
+    <path class="tick" d="M40.0,40 L40.0,60"/>
+    <text class="bit" x="40.0" y="32" text-anchor="middle">Tue Apr 13</text>
+    <text class="note" x="40.0" y="78" text-anchor="start">released</text>
+    <path class="tick" d="M133.0,40 L133.0,60"/>
+    <text class="bit" x="133.0" y="32" text-anchor="middle">Fri Apr 16</text>
+    <text class="note" x="133.0" y="102" text-anchor="middle">baseline passes</text>
+    <path class="tick" d="M257.0,40 L257.0,60"/>
+    <text class="bit" x="257.0" y="32" text-anchor="middle">Tue Apr 20</text>
+    <text class="note" x="257.0" y="78" text-anchor="middle">proposal</text>
+    <path class="tick" d="M660.0,40 L660.0,60"/>
+    <text class="bit" x="660.0" y="32" text-anchor="middle">Mon May 3</text>
+    <text class="note" x="660.0" y="78" text-anchor="end">due, 11:59 PM</text>
+  </svg>
+  </div>
+  <figcaption>Figure 2 — Most of the three weeks is for building and measuring; the first week is for picking a topic and finding where the baseline&#x27;s cycles actually go, which is what the proposal has to argue from.</figcaption>
+</figure>
 
 ### Part 1 — Set up the baseline (by Friday, April 16)
 

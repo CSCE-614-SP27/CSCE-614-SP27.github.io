@@ -42,6 +42,42 @@ the same machine in SystemVerilog. The ALU and the multiply/divide unit you
 write here are the execute units of the pipeline in Lab 3, so a bug left here
 shows up there, where it is much harder to find.
 
+<figure class="diagram diagram--wide">
+  <div class="diagram-scroll" role="region" aria-label="Figure 1, where the two units sit in the Lab 3 pipeline (scrollable)">
+  <svg class="dut-diagram" viewBox="0 0 720 215" role="img" aria-labelledby="l2a-title l2a-desc">
+    <title id="l2a-title">The ALU and the multiply/divide unit are the execute units of the Lab 3 pipeline</title>
+    <desc id="l2a-desc">Five boxes in a row: IF, ID, EX, MEM, WB, joined by arrows. EX is drawn larger and contains two boxes: alu.sv, labelled one cycle, and muldiv.sv, labelled 33 cycles. A note under EX says the pipeline stalls while muldiv is busy.</desc>
+    <defs>
+      <marker id="l2a-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path class="arrow" d="M0,0 L10,5 L0,10 z"/>
+      </marker>
+    </defs>
+    <rect class="mod" x="20" y="70" width="90" height="60" rx="6"/>
+    <text class="mod-name" x="65.0" y="105.0" text-anchor="middle">IF</text>
+    <rect class="mod" x="140" y="70" width="90" height="60" rx="6"/>
+    <text class="mod-name" x="185.0" y="105.0" text-anchor="middle">ID</text>
+    <rect class="field f-tag" x="260" y="20" width="190" height="160" rx="6"/>
+    <text class="mod-name" x="355" y="42" text-anchor="middle">EX</text>
+    <rect class="mod" x="280" y="55" width="150" height="50" rx="6"/>
+    <text class="port" x="355.0" y="77.0" text-anchor="middle">alu.sv</text>
+    <text class="sub" x="355.0" y="95.0" text-anchor="middle">1 cycle</text>
+    <rect class="mod" x="280" y="115" width="150" height="50" rx="6"/>
+    <text class="port" x="355.0" y="137.0" text-anchor="middle">muldiv.sv</text>
+    <text class="sub" x="355.0" y="155.0" text-anchor="middle">33 cycles</text>
+    <rect class="mod" x="480" y="70" width="90" height="60" rx="6"/>
+    <text class="mod-name" x="525.0" y="105.0" text-anchor="middle">MEM</text>
+    <rect class="mod" x="600" y="70" width="90" height="60" rx="6"/>
+    <text class="mod-name" x="645.0" y="105.0" text-anchor="middle">WB</text>
+    <path class="wire" d="M110,100 H140" marker-end="url(#l2a-arrow)"/>
+    <path class="wire" d="M230,100 H260" marker-end="url(#l2a-arrow)"/>
+    <path class="wire" d="M450,100 H480" marker-end="url(#l2a-arrow)"/>
+    <path class="wire" d="M570,100 H600" marker-end="url(#l2a-arrow)"/>
+    <text class="note" x="355" y="196" text-anchor="middle">the pipeline stalls while muldiv is busy</text>
+  </svg>
+  </div>
+  <figcaption>Figure 1 — Both units you write here sit inside the EX stage of the Lab 3 core: the ALU answers in the same cycle, and the multiply/divide unit holds the pipeline for 33 cycles.</figcaption>
+</figure>
+
 ### 2.2 The ALU
 
 `rtl/alu.sv` is combinational: `y` is a function of `op`, `a` and `b` alone.
@@ -67,6 +103,59 @@ iterations of one bit each, then one cycle to fix the sign.
   model: dividing by zero gives a quotient of all ones and a remainder equal to
   the dividend, and -2^31 / -1 gives -2^31 with a remainder of 0.
 
+<figure class="diagram diagram--wide">
+  <div class="diagram-scroll" role="region" aria-label="Figure 2, one iteration of multiply and of divide (scrollable)">
+  <svg class="dut-diagram" viewBox="0 0 720 300" role="img" aria-labelledby="l2b-title l2b-desc">
+    <title id="l2b-title">One iteration of shift-and-add multiplication and of restoring division</title>
+    <desc id="l2b-desc">Left, multiply: a box multiplicand, 64 bits, shifts left one bit per cycle; a box multiplier, shifts right one bit per cycle, whose low bit selects whether an adder adds the multiplicand into a box product, 64 bits. Right, divide: a box remainder and a box quotient, shifted left together so the next dividend bit enters the remainder; a subtractor computes remainder minus divisor; if the result is not negative it becomes the new remainder and a 1 shifts into the quotient, otherwise the remainder is kept and a 0 shifts in. A note under both says: 32 iterations, then one cycle to fix the signs.</desc>
+    <defs>
+      <marker id="l2b-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path class="arrow" d="M0,0 L10,5 L0,10 z"/>
+      </marker>
+    </defs>
+    <text class="name" x="180" y="22" text-anchor="middle">multiply</text>
+    <rect class="mod" x="20" y="40" width="150" height="46" rx="6"/>
+    <text class="port" x="95.0" y="60.0" text-anchor="middle">multiplicand</text>
+    <text class="sub" x="95.0" y="78.0" text-anchor="middle">64 bits, shifts left</text>
+    <rect class="mod" x="200" y="40" width="140" height="46" rx="6"/>
+    <text class="port" x="270.0" y="60.0" text-anchor="middle">multiplier</text>
+    <text class="sub" x="270.0" y="78.0" text-anchor="middle">shifts right</text>
+    <rect class="mod" x="60" y="130" width="120" height="44" rx="6"/>
+    <text class="mod-name" x="120.0" y="157.0" text-anchor="middle">+</text>
+    <rect class="mod" x="20" y="214" width="200" height="46" rx="6"/>
+    <text class="port" x="120.0" y="234.0" text-anchor="middle">product</text>
+    <text class="sub" x="120.0" y="252.0" text-anchor="middle">64 bits</text>
+    <path class="wire" d="M95,86 V130" marker-end="url(#l2b-arrow)"/>
+    <path class="wire" d="M270,86 V152 H180" marker-end="url(#l2b-arrow)"/>
+    <text class="note" x="275" y="120" text-anchor="start">low bit = 1: add</text>
+    <path class="wire" d="M120,174 V214" marker-end="url(#l2b-arrow)"/>
+    <path class="wire" d="M220,237 H250 V108 H120 V130" marker-end="url(#l2b-arrow)"/>
+    <text class="note" x="255" y="200" text-anchor="start">product</text>
+    <text class="name" x="540" y="22" text-anchor="middle">divide</text>
+    <rect class="mod" x="380" y="40" width="150" height="46" rx="6"/>
+    <text class="port" x="455.0" y="60.0" text-anchor="middle">remainder</text>
+    <text class="sub" x="455.0" y="78.0" text-anchor="middle">shifts left</text>
+    <rect class="mod" x="550" y="40" width="150" height="46" rx="6"/>
+    <text class="port" x="625.0" y="60.0" text-anchor="middle">quotient</text>
+    <text class="sub" x="625.0" y="78.0" text-anchor="middle">shifts left</text>
+    <path class="wire" d="M550,63 H530" marker-end="url(#l2b-arrow)"/>
+    <text class="note" x="540" y="100" text-anchor="middle">top bit moves across</text>
+    <rect class="mod" x="380" y="130" width="150" height="44" rx="6"/>
+    <text class="port" x="455.0" y="157.0" text-anchor="middle">remainder − divisor</text>
+    <path class="wire" d="M455,86 V130" marker-end="url(#l2b-arrow)"/>
+    <rect class="mod" x="550" y="130" width="150" height="44" rx="6"/>
+    <text class="port" x="625.0" y="149.0" text-anchor="middle">fits?</text>
+    <text class="sub" x="625.0" y="167.0" text-anchor="middle">result ≥ 0</text>
+    <path class="wire" d="M530,152 H550" marker-end="url(#l2b-arrow)"/>
+    <text class="note" x="455" y="232" text-anchor="middle">yes: keep the difference, shift in 1</text>
+    <text class="note" x="455" y="252" text-anchor="middle">no: keep the remainder, shift in 0</text>
+    <path class="wire" d="M625,174 V200 H455 V215" marker-end="url(#l2b-arrow)"/>
+    <text class="note" x="360" y="290" text-anchor="middle">32 iterations, then one cycle to fix the signs</text>
+  </svg>
+  </div>
+  <figcaption>Figure 2 — Both algorithms handle one bit per cycle on the magnitudes of the operands, which is why the unit takes 32 cycles plus one to apply the signs. The dividend starts in the quotient register and leaves it from the top as quotient bits enter from the bottom.</figcaption>
+</figure>
+
 ### 2.4 The interface
 
 | Signal | Direction | Meaning |
@@ -77,6 +166,53 @@ iterations of one bit each, then one cycle to fix the sign.
 | `busy` | out | High from the cycle after `start` until the result is ready |
 | `done` | out | High for exactly one cycle, 33 cycles after `start` |
 | `result` | out | Valid while `done` is high |
+
+<figure class="diagram diagram--wide">
+  <div class="diagram-scroll" role="region" aria-label="Figure 3, the start, busy and done handshake (scrollable)">
+  <svg class="dut-diagram" viewBox="0 0 720 230" role="img" aria-labelledby="l2c-title l2c-desc">
+    <title id="l2c-title">Timing of one operation: start, then busy for 32 cycles, then done for one</title>
+    <desc id="l2c-desc">A timing diagram with cycle numbers 0, 1, 2, 3, then a break, then 31, 32, 33, 34 across the top. clk toggles every cycle. start is high in cycle 0 only. busy is low in cycle 0, high from cycle 1 through cycle 32, and low again from cycle 33. done is high in cycle 33 only. result shows a valid value in cycle 33.</desc>
+    <defs>
+      <marker id="l2c-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path class="arrow" d="M0,0 L10,5 L0,10 z"/>
+      </marker>
+    </defs>
+    <text class="wmark" x="143.0" y="24" text-anchor="middle">0</text>
+    <path class="wgrid" d="M110,32 L110,210"/>
+    <text class="wmark" x="209.0" y="24" text-anchor="middle">1</text>
+    <path class="wgrid" d="M176,32 L176,210"/>
+    <text class="wmark" x="275.0" y="24" text-anchor="middle">2</text>
+    <path class="wgrid" d="M242,32 L242,210"/>
+    <text class="wmark" x="341.0" y="24" text-anchor="middle">3</text>
+    <path class="wgrid" d="M308,32 L308,210"/>
+    <text class="wmark" x="407.0" y="24" text-anchor="middle">…</text>
+    <path class="wgrid" d="M374,32 L374,210"/>
+    <text class="wmark" x="473.0" y="24" text-anchor="middle">31</text>
+    <path class="wgrid" d="M440,32 L440,210"/>
+    <text class="wmark" x="539.0" y="24" text-anchor="middle">32</text>
+    <path class="wgrid" d="M506,32 L506,210"/>
+    <text class="wmark" x="605.0" y="24" text-anchor="middle">33</text>
+    <path class="wgrid" d="M572,32 L572,210"/>
+    <text class="wmark" x="671.0" y="24" text-anchor="middle">34</text>
+    <path class="wgrid" d="M638,32 L638,210"/>
+    <text class="wname" x="95" y="60" text-anchor="end">clk</text>
+    <text class="wname" x="95" y="96" text-anchor="end">start</text>
+    <text class="wname" x="95" y="132" text-anchor="end">busy</text>
+    <text class="wname" x="95" y="168" text-anchor="end">done</text>
+    <text class="wname" x="95" y="204" text-anchor="end">result</text>
+    <path class="wave" d="M110,62 V46 H143.0 V62 H176 M176,62 V46 H209.0 V62 H242 M242,62 V46 H275.0 V62 H308 M308,62 V46 H341.0 V62 H374 M440,62 V46 H473.0 V62 H506 M506,62 V46 H539.0 V62 H572 M572,62 V46 H605.0 V62 H638 M638,62 V46 H671.0 V62 H704 "/>
+    <path class="wave" d="M110,98 V82 H176 V98 H242 V98 H308 V98 H374 V98 H440 V98 H506 V98 H572 V98 H638 V98 H704"/>
+    <path class="wave" d="M110,134 V134 H176 V118 H242 V118 H308 V118 H374 V118 H440 V118 H506 V118 H572 V134 H638 V134 H704"/>
+    <path class="wave" d="M110,170 V170 H176 V170 H242 V170 H308 V170 H374 V170 H440 V170 H506 V170 H572 V154 H638 V170 H704"/>
+    <path class="wave" d="M110,198 H572"/>
+    <rect class="wbus" x="572" y="190" width="66" height="16"/>
+    <text class="wval" x="605.0" y="202" text-anchor="middle">valid</text>
+    <path class="wave" d="M638,198 H704"/>
+    <text class="wmark" x="407.0" y="225" text-anchor="middle">cycles 4 to 30</text>
+  </svg>
+  </div>
+  <figcaption>Figure 3 — done rises exactly 33 cycles after start, in the same cycle busy falls, and result is valid only while done is high. A new start may be given once busy is low.</figcaption>
+</figure>
 
 ### 2.5 The agentic part
 

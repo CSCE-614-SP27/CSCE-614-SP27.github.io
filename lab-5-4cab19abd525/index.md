@@ -51,6 +51,46 @@ and jump that leaves EX also trains the predictor through the `upd_*` port.
 In this lab you write the predictor. Nothing else in the processor changes:
 `rtl/core.sv`, the caches and the rest are the Lab 4 reference.
 
+<figure class="diagram diagram--wide">
+  <div class="diagram-scroll" role="region" aria-label="Figure 1, where the predictor sits in the pipeline (scrollable)">
+  <svg class="dut-diagram" viewBox="0 0 720 230" role="img" aria-labelledby="l5a-title l5a-desc">
+    <title id="l5a-title">The predictor is looked up in IF and trained from EX</title>
+    <desc id="l5a-desc">Five pipeline stages in a row: IF, ID, EX, MEM, WB. Above IF, a box bpred.sv. An arrow labelled fetch pc goes from IF up to bpred, and an arrow labelled pred_taken, pred_target comes back down into IF. From EX, an arrow labelled upd_* goes up and back to bpred: every branch and jump trains it. A second arrow from EX back to IF is labelled redirect, only on a misprediction.</desc>
+    <defs>
+      <marker id="l5a-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path class="arrow" d="M0,0 L10,5 L0,10 z"/>
+      </marker>
+    </defs>
+    <rect class="mod" x="60" y="20" width="200" height="56" rx="6"/>
+    <text class="mod-name" x="160.0" y="45.0" text-anchor="middle">bpred.sv</text>
+    <text class="sub" x="160.0" y="63.0" text-anchor="middle">lookup and update</text>
+    <rect class="mod" x="90" y="140" width="90" height="50" rx="6"/>
+    <text class="mod-name" x="135.0" y="170.0" text-anchor="middle">IF</text>
+    <rect class="mod" x="215" y="140" width="90" height="50" rx="6"/>
+    <text class="mod-name" x="260.0" y="170.0" text-anchor="middle">ID</text>
+    <path class="wire" d="M180,165 H215" marker-end="url(#l5a-arrow)"/>
+    <rect class="mod" x="340" y="140" width="90" height="50" rx="6"/>
+    <text class="mod-name" x="385.0" y="170.0" text-anchor="middle">EX</text>
+    <path class="wire" d="M305,165 H340" marker-end="url(#l5a-arrow)"/>
+    <rect class="mod" x="465" y="140" width="90" height="50" rx="6"/>
+    <text class="mod-name" x="510.0" y="170.0" text-anchor="middle">MEM</text>
+    <path class="wire" d="M430,165 H465" marker-end="url(#l5a-arrow)"/>
+    <rect class="mod" x="590" y="140" width="90" height="50" rx="6"/>
+    <text class="mod-name" x="635.0" y="170.0" text-anchor="middle">WB</text>
+    <path class="wire" d="M555,165 H590" marker-end="url(#l5a-arrow)"/>
+    <path class="wire" d="M110,140 V76" marker-end="url(#l5a-arrow)"/>
+    <text class="wlabel" x="104" y="112" text-anchor="end">fetch pc</text>
+    <path class="wire" d="M160,76 V140" marker-end="url(#l5a-arrow)"/>
+    <text class="wlabel" x="166" y="112" text-anchor="start">pred_taken, pred_target</text>
+    <path class="wire" d="M385,140 V48 H260" marker-end="url(#l5a-arrow)"/>
+    <text class="wlabel" x="395" y="60" text-anchor="start">upd_*: every branch and jump</text>
+    <path class="wire" d="M385,190 V215 H135 V190" marker-end="url(#l5a-arrow)"/>
+    <text class="note" x="260" y="210" text-anchor="middle">redirect, only on a misprediction</text>
+  </svg>
+  </div>
+  <figcaption>Figure 1 — The prediction is made in IF, before the instruction is decoded, so it can only use the pc. EX knows the real outcome: it trains the predictor on every branch and jump and redirects fetch only when the prediction was wrong.</figcaption>
+</figure>
+
 ### 2.2 Two tables
 
 The predictor has to answer two questions about the instruction being
@@ -75,6 +115,54 @@ counter or fight over a BTB entry. Sharing a counter is **aliasing**: the two
 branches train the same counter. The BTB tag stops a branch from using
 another branch's target, but the counters have no tag.
 
+<figure class="diagram diagram--wide">
+  <div class="diagram-scroll" role="region" aria-label="Figure 2, the BTB and the counter table (scrollable)">
+  <svg class="dut-diagram" viewBox="0 0 720 330" role="img" aria-labelledby="l5b-title l5b-desc">
+    <title id="l5b-title">The two tables: a 64-entry BTB and 256 two-bit counters</title>
+    <desc id="l5b-desc">The fetch pc at the top. Bits 7 to 2 index the BTB, 64 entries, each holding valid, tag (pc bits 31 to 8), target and a jump bit. Bits 9 to 2 index 256 two-bit counters, with no tag. The BTB entry&#x27;s tag is compared with pc bits 31 to 8; together with valid that gives BTB hit. pred_taken is BTB hit and (jump or counter at 2 or 3). pred_target is the entry&#x27;s target.</desc>
+    <defs>
+      <marker id="l5b-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path class="arrow" d="M0,0 L10,5 L0,10 z"/>
+      </marker>
+    </defs>
+    <text class="name" x="360" y="22" text-anchor="middle">fetch pc</text>
+    <text class="note" x="20" y="22" text-anchor="start">BTB: 64 entries, direct mapped</text>
+    <text class="note" x="700" y="22" text-anchor="end">256 counters, reset to 1, no tag</text>
+    <text class="port" x="175" y="52" text-anchor="middle">index pc[7:2]</text>
+    <text class="port" x="540" y="52" text-anchor="middle">index pc[9:2]</text>
+    <path class="wire" d="M175,60 V80" marker-end="url(#l5b-arrow)"/>
+    <path class="wire" d="M540,60 V80" marker-end="url(#l5b-arrow)"/>
+    <rect class="mod" x="20" y="80" width="30" height="34" rx="0"/>
+    <text class="port" x="35.0" y="102" text-anchor="middle">V</text>
+    <rect class="mod" x="50" y="80" width="120" height="34" rx="0"/>
+    <text class="port" x="110.0" y="102" text-anchor="middle">tag [31:8]</text>
+    <rect class="mod" x="170" y="80" width="110" height="34" rx="0"/>
+    <text class="port" x="225.0" y="102" text-anchor="middle">target</text>
+    <rect class="mod" x="280" y="80" width="50" height="34" rx="0"/>
+    <text class="port" x="305.0" y="102" text-anchor="middle">jump</text>
+    <rect class="mod" x="470" y="80" width="140" height="34" rx="0"/>
+    <text class="port" x="540" y="102" text-anchor="middle">2-bit counter</text>
+    <path class="wire" d="M225,114 V146" marker-end="url(#l5b-arrow)"/>
+    <text class="port" x="225" y="164" text-anchor="middle">pred_target</text>
+    <rect class="mod" x="30" y="190" width="160" height="50" rx="6"/>
+    <text class="port" x="110.0" y="212.0" text-anchor="middle">tag = pc[31:8]?</text>
+    <text class="sub" x="110.0" y="230.0" text-anchor="middle">and V = 1</text>
+    <path class="wire" d="M110,114 V190" marker-end="url(#l5b-arrow)"/>
+    <rect class="mod" x="470" y="190" width="140" height="50" rx="6"/>
+    <text class="port" x="540.0" y="220.0" text-anchor="middle">counter ≥ 2?</text>
+    <path class="wire" d="M540,114 V190" marker-end="url(#l5b-arrow)"/>
+    <rect class="field f-tag" x="260" y="260" width="270" height="50" rx="6"/>
+    <text class="port" x="395.0" y="282.0" text-anchor="middle">pred_taken</text>
+    <text class="sub" x="395.0" y="300.0" text-anchor="middle">BTB hit and (jump or counter ≥ 2)</text>
+    <path class="wire" d="M110,240 V285 H260" marker-end="url(#l5b-arrow)"/>
+    <path class="wire" d="M540,240 V285 H530" marker-end="url(#l5b-arrow)"/>
+    <path class="wire" d="M305,114 V260" marker-end="url(#l5b-arrow)"/>
+    <text class="wlabel" x="311" y="160" text-anchor="start">jump</text>
+  </svg>
+  </div>
+  <figcaption>Figure 2 — The BTB says whether the pc is a known taken branch or jump and where it goes; the counter says whether a branch will be taken this time. The counters have no tag, so two branches whose pc bits 9 to 2 match share one: that is aliasing.</figcaption>
+</figure>
+
 ### 2.3 The specification
 
 The sizes and the update rules are fixed, because the grader compares your
@@ -90,6 +178,52 @@ misprediction counts with the reference on four benchmarks.
 The header of `rtl/bpred.sv` gives the same specification next to the ports.
 A lookup and an update in the same cycle are independent: the lookup sees the
 tables as they were before the clock edge.
+
+<figure class="diagram diagram--wide">
+  <div class="diagram-scroll" role="region" aria-label="Figure 3, the 2-bit saturating counter (scrollable)">
+  <svg class="dut-diagram" viewBox="0 0 720 200" role="img" aria-labelledby="l5c-title l5c-desc">
+    <title id="l5c-title">The 2-bit saturating counter</title>
+    <desc id="l5c-desc">Four states in a row, 0, 1, 2, 3, labelled strongly not taken, weakly not taken (the reset state), weakly taken, strongly taken. Arrows labelled T go one state to the right; arrows labelled N go one state to the left. State 3 loops on T and state 0 loops on N. States 2 and 3 are shaded: they predict taken.</desc>
+    <defs>
+      <marker id="l5c-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path class="arrow" d="M0,0 L10,5 L0,10 z"/>
+      </marker>
+    </defs>
+    <rect class="mod" x="40" y="70" width="120" height="56" rx="28"/>
+    <text class="mod-name" x="100" y="96" text-anchor="middle">0</text>
+    <text class="sub" x="100" y="114" text-anchor="middle">strongly not taken</text>
+    <path class="wire" d="M160,88 H210" marker-end="url(#l5c-arrow)"/>
+    <text class="port" x="185" y="82" text-anchor="middle">T</text>
+    <path class="wire" d="M210,110 H160" marker-end="url(#l5c-arrow)"/>
+    <text class="port" x="185" y="126" text-anchor="middle">N</text>
+    <rect class="mod" x="210" y="70" width="120" height="56" rx="28"/>
+    <text class="mod-name" x="270" y="96" text-anchor="middle">1</text>
+    <text class="sub" x="270" y="114" text-anchor="middle">weakly not taken</text>
+    <path class="wire" d="M330,88 H380" marker-end="url(#l5c-arrow)"/>
+    <text class="port" x="355" y="82" text-anchor="middle">T</text>
+    <path class="wire" d="M380,110 H330" marker-end="url(#l5c-arrow)"/>
+    <text class="port" x="355" y="126" text-anchor="middle">N</text>
+    <rect class="field f-tag" x="380" y="70" width="120" height="56" rx="28"/>
+    <text class="mod-name" x="440" y="96" text-anchor="middle">2</text>
+    <text class="sub" x="440" y="114" text-anchor="middle">weakly taken</text>
+    <path class="wire" d="M500,88 H550" marker-end="url(#l5c-arrow)"/>
+    <text class="port" x="525" y="82" text-anchor="middle">T</text>
+    <path class="wire" d="M550,110 H500" marker-end="url(#l5c-arrow)"/>
+    <text class="port" x="525" y="126" text-anchor="middle">N</text>
+    <rect class="field f-tag" x="550" y="70" width="120" height="56" rx="28"/>
+    <text class="mod-name" x="610" y="96" text-anchor="middle">3</text>
+    <text class="sub" x="610" y="114" text-anchor="middle">strongly taken</text>
+    <text class="note" x="270" y="152" text-anchor="middle">reset</text>
+    <path class="wire" d="M270,140 V126" marker-end="url(#l5c-arrow)"/>
+    <path class="wire" d="M100,70 V50 H70 V70" marker-end="url(#l5c-arrow)"/>
+    <text class="port" x="85" y="42" text-anchor="middle">N</text>
+    <path class="wire" d="M650,70 V50 H620 V70" marker-end="url(#l5c-arrow)"/>
+    <text class="port" x="635" y="42" text-anchor="middle">T</text>
+    <text class="note" x="360" y="180" text-anchor="middle">states 2 and 3 predict taken; a jump that hits in the BTB is taken whatever its counter says</text>
+  </svg>
+  </div>
+  <figcaption>Figure 3 — A taken outcome moves the counter right and a not-taken one moves it left, stopping at 0 and 3. A branch that has been taken many times sits at 3, so the single not-taken exit of a loop moves it only to 2, which still predicts taken.</figcaption>
+</figure>
 
 ### 2.4 What is given and what is yours
 

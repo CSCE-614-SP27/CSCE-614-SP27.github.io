@@ -94,6 +94,111 @@ every student's core runs the benchmarks in close to the same number of cycles:
   <figcaption>Figure 1 — Values reach EX from the register file or, when an older instruction has not written back yet, from MEM or WB. Only EX changes the fetch address; ID and EX are the only stages that stall.</figcaption>
 </figure>
 
+<figure class="diagram diagram--wide">
+  <div class="diagram-scroll" role="region" aria-label="Figure 2, a load-use stall and a taken branch, cycle by cycle (scrollable)">
+  <svg class="dut-diagram" viewBox="0 0 720 400" role="img" aria-labelledby="l3b-title l3b-desc">
+    <title id="l3b-title">Cycle by cycle: a load-use stall and a taken branch</title>
+    <desc id="l3b-desc">Two charts with cycles across the top and instructions down the side. Top chart, load-use: lw x14, 0(x2) is in IF in cycle 1, ID 2, EX 3, MEM 4, WB 5. add x15, x14, x1 is in IF in cycle 2, ID in cycles 3 and 4, where cycle 4 is marked as a stall, then EX 5, MEM 6, WB 7. The next instruction is in IF in cycles 3 and 4, the second marked as a stall, then ID 5, EX 6, MEM 7, WB 8. Bottom chart, taken branch: beq is in IF 1, ID 2, EX 3, MEM 4, WB 5. pc+4 is in IF in cycle 2 and in ID in cycle 3; pc+8 is in IF in cycle 3; both of those cycle-3 cells are marked flushed. The branch target is fetched in cycle 4 and goes on to WB in cycle 8.</desc>
+    <defs>
+      <marker id="l3b-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path class="arrow" d="M0,0 L10,5 L0,10 z"/>
+      </marker>
+    </defs>
+    <text class="name" x="20" y="20" text-anchor="start">load-use stall: one cycle</text>
+    <text class="wmark" x="219.0" y="46" text-anchor="middle">1</text>
+    <text class="wmark" x="277.0" y="46" text-anchor="middle">2</text>
+    <text class="wmark" x="335.0" y="46" text-anchor="middle">3</text>
+    <text class="wmark" x="393.0" y="46" text-anchor="middle">4</text>
+    <text class="wmark" x="451.0" y="46" text-anchor="middle">5</text>
+    <text class="wmark" x="509.0" y="46" text-anchor="middle">6</text>
+    <text class="wmark" x="567.0" y="46" text-anchor="middle">7</text>
+    <text class="wmark" x="625.0" y="46" text-anchor="middle">8</text>
+    <text class="wmark" x="683.0" y="46" text-anchor="middle">9</text>
+    <text class="eq" x="180" y="74.0" text-anchor="end">lw   x14, 0(x2)</text>
+    <rect class="mod" x="192" y="54" width="54" height="30" rx="4"/>
+    <text class="port" x="219.0" y="73.0" text-anchor="middle">IF</text>
+    <rect class="mod" x="250" y="54" width="54" height="30" rx="4"/>
+    <text class="port" x="277.0" y="73.0" text-anchor="middle">ID</text>
+    <rect class="mod" x="308" y="54" width="54" height="30" rx="4"/>
+    <text class="port" x="335.0" y="73.0" text-anchor="middle">EX</text>
+    <rect class="mod" x="366" y="54" width="54" height="30" rx="4"/>
+    <text class="port" x="393.0" y="73.0" text-anchor="middle">MEM</text>
+    <rect class="mod" x="424" y="54" width="54" height="30" rx="4"/>
+    <text class="port" x="451.0" y="73.0" text-anchor="middle">WB</text>
+    <text class="eq" x="180" y="110.0" text-anchor="end">add  x15, x14, x1</text>
+    <rect class="mod" x="250" y="90" width="54" height="30" rx="4"/>
+    <text class="port" x="277.0" y="109.0" text-anchor="middle">IF</text>
+    <rect class="mod" x="308" y="90" width="54" height="30" rx="4"/>
+    <text class="port" x="335.0" y="109.0" text-anchor="middle">ID</text>
+    <rect class="field f-offset" x="366" y="90" width="54" height="30" rx="4"/>
+    <text class="port" x="393.0" y="109.0" text-anchor="middle">ID</text>
+    <rect class="mod" x="424" y="90" width="54" height="30" rx="4"/>
+    <text class="port" x="451.0" y="109.0" text-anchor="middle">EX</text>
+    <rect class="mod" x="482" y="90" width="54" height="30" rx="4"/>
+    <text class="port" x="509.0" y="109.0" text-anchor="middle">MEM</text>
+    <rect class="mod" x="540" y="90" width="54" height="30" rx="4"/>
+    <text class="port" x="567.0" y="109.0" text-anchor="middle">WB</text>
+    <text class="eq" x="180" y="146.0" text-anchor="end">next instruction</text>
+    <rect class="mod" x="308" y="126" width="54" height="30" rx="4"/>
+    <text class="port" x="335.0" y="145.0" text-anchor="middle">IF</text>
+    <rect class="field f-offset" x="366" y="126" width="54" height="30" rx="4"/>
+    <text class="port" x="393.0" y="145.0" text-anchor="middle">IF</text>
+    <rect class="mod" x="424" y="126" width="54" height="30" rx="4"/>
+    <text class="port" x="451.0" y="145.0" text-anchor="middle">ID</text>
+    <rect class="mod" x="482" y="126" width="54" height="30" rx="4"/>
+    <text class="port" x="509.0" y="145.0" text-anchor="middle">EX</text>
+    <rect class="mod" x="540" y="126" width="54" height="30" rx="4"/>
+    <text class="port" x="567.0" y="145.0" text-anchor="middle">MEM</text>
+    <rect class="mod" x="598" y="126" width="54" height="30" rx="4"/>
+    <text class="port" x="625.0" y="145.0" text-anchor="middle">WB</text>
+    <text class="note" x="393" y="166" text-anchor="middle">↑ stalled</text>
+    <text class="name" x="20" y="196" text-anchor="start">taken branch: two cycles</text>
+    <text class="wmark" x="219.0" y="222" text-anchor="middle">1</text>
+    <text class="wmark" x="277.0" y="222" text-anchor="middle">2</text>
+    <text class="wmark" x="335.0" y="222" text-anchor="middle">3</text>
+    <text class="wmark" x="393.0" y="222" text-anchor="middle">4</text>
+    <text class="wmark" x="451.0" y="222" text-anchor="middle">5</text>
+    <text class="wmark" x="509.0" y="222" text-anchor="middle">6</text>
+    <text class="wmark" x="567.0" y="222" text-anchor="middle">7</text>
+    <text class="wmark" x="625.0" y="222" text-anchor="middle">8</text>
+    <text class="wmark" x="683.0" y="222" text-anchor="middle">9</text>
+    <text class="eq" x="180" y="250.0" text-anchor="end">beq  (taken)</text>
+    <rect class="mod" x="192" y="230" width="54" height="30" rx="4"/>
+    <text class="port" x="219.0" y="249.0" text-anchor="middle">IF</text>
+    <rect class="mod" x="250" y="230" width="54" height="30" rx="4"/>
+    <text class="port" x="277.0" y="249.0" text-anchor="middle">ID</text>
+    <rect class="mod" x="308" y="230" width="54" height="30" rx="4"/>
+    <text class="port" x="335.0" y="249.0" text-anchor="middle">EX</text>
+    <rect class="mod" x="366" y="230" width="54" height="30" rx="4"/>
+    <text class="port" x="393.0" y="249.0" text-anchor="middle">MEM</text>
+    <rect class="mod" x="424" y="230" width="54" height="30" rx="4"/>
+    <text class="port" x="451.0" y="249.0" text-anchor="middle">WB</text>
+    <text class="eq" x="180" y="286.0" text-anchor="end">pc + 4</text>
+    <rect class="mod" x="250" y="266" width="54" height="30" rx="4"/>
+    <text class="port" x="277.0" y="285.0" text-anchor="middle">IF</text>
+    <rect class="field f-tag" x="308" y="266" width="54" height="30" rx="4"/>
+    <text class="port" x="335.0" y="285.0" text-anchor="middle">ID</text>
+    <text class="eq" x="180" y="322.0" text-anchor="end">pc + 8</text>
+    <rect class="field f-tag" x="308" y="302" width="54" height="30" rx="4"/>
+    <text class="port" x="335.0" y="321.0" text-anchor="middle">IF</text>
+    <text class="eq" x="180" y="358.0" text-anchor="end">branch target</text>
+    <rect class="mod" x="366" y="338" width="54" height="30" rx="4"/>
+    <text class="port" x="393.0" y="357.0" text-anchor="middle">IF</text>
+    <rect class="mod" x="424" y="338" width="54" height="30" rx="4"/>
+    <text class="port" x="451.0" y="357.0" text-anchor="middle">ID</text>
+    <rect class="mod" x="482" y="338" width="54" height="30" rx="4"/>
+    <text class="port" x="509.0" y="357.0" text-anchor="middle">EX</text>
+    <rect class="mod" x="540" y="338" width="54" height="30" rx="4"/>
+    <text class="port" x="567.0" y="357.0" text-anchor="middle">MEM</text>
+    <rect class="mod" x="598" y="338" width="54" height="30" rx="4"/>
+    <text class="port" x="625.0" y="357.0" text-anchor="middle">WB</text>
+    <text class="note" x="372" y="286" text-anchor="start">← flushed</text>
+    <text class="note" x="372" y="322" text-anchor="start">← flushed</text>
+  </svg>
+  </div>
+  <figcaption>Figure 2 — The load&#x27;s value is ready only after MEM, so the add waits one cycle in ID and then takes it from WB. A branch is resolved in EX, by which time two wrong-path instructions have entered; flushing them costs 2 cycles. Shaded cells are stalls (warm) and flushed instructions (red), and each is also labelled.</figcaption>
+</figure>
+
 ### 2.2 Lockstep with the golden model
 
 The testbench prints one line per retired instruction, in the same commit-trace
@@ -140,6 +245,53 @@ The testbench drives the core through these ports. Do not change them.
 | `dmem_wdata` | output | 32 | Store data, in the low bytes |
 | `dmem_rdata` | input | 32 | The 4 bytes starting at `dmem_addr`, little endian, in the same cycle |
 | `rvfi_*` | output | various | One retired instruction per cycle at most; the testbench writes the commit trace from it |
+
+<figure class="diagram diagram--wide">
+  <div class="diagram-scroll" role="region" aria-label="Figure 3, the core&#x27;s ports (scrollable)">
+  <svg class="dut-diagram" viewBox="0 0 720 260" role="img" aria-labelledby="l3c-title l3c-desc">
+    <title id="l3c-title">The core&#x27;s ports: instruction memory, data memory and the retire port</title>
+    <desc id="l3c-desc">A box labelled core.sv in the middle. On its left, the testbench&#x27;s instruction memory: imem_addr, 32 bits, goes out of the core, and imem_rdata, 32 bits, comes back in the same cycle. On its right, the data memory: dmem_req, dmem_we, dmem_size, dmem_addr and dmem_wdata go out, and dmem_rdata comes back in the same cycle. Below, the rvfi ports go to the testbench, which writes the commit trace, one line per retired instruction.</desc>
+    <defs>
+      <marker id="l3c-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path class="arrow" d="M0,0 L10,5 L0,10 z"/>
+      </marker>
+    </defs>
+    <rect class="mod" x="260" y="40" width="200" height="140" rx="6"/>
+    <text class="mod-name" x="360.0" y="107.0" text-anchor="middle">core.sv</text>
+    <text class="sub" x="360.0" y="125.0" text-anchor="middle">your pipeline</text>
+    <rect class="mod" x="20" y="60" width="150" height="100" rx="6"/>
+    <text class="mod-name" x="95.0" y="107.0" text-anchor="middle">imem</text>
+    <text class="sub" x="95.0" y="125.0" text-anchor="middle">instruction memory</text>
+    <text class="sub" x="95.0" y="139.0" text-anchor="middle">testbench</text>
+    <rect class="mod" x="560" y="50" width="150" height="120" rx="6"/>
+    <text class="mod-name" x="635.0" y="107.0" text-anchor="middle">dmem</text>
+    <text class="sub" x="635.0" y="125.0" text-anchor="middle">data memory</text>
+    <text class="sub" x="635.0" y="139.0" text-anchor="middle">testbench</text>
+    <path class="wire" d="M260,90 H170" marker-end="url(#l3c-arrow)"/>
+    <text class="port" x="215" y="82" text-anchor="middle">imem_addr</text>
+    <path class="wire" d="M170,130 H260" marker-end="url(#l3c-arrow)"/>
+    <text class="port" x="215" y="122" text-anchor="middle">imem_rdata</text>
+    <text class="wlabel" x="215" y="150" text-anchor="middle">same cycle</text>
+    <path class="wire" d="M460,58 H560" marker-end="url(#l3c-arrow)"/>
+    <text class="wlabel" x="510" y="54" text-anchor="middle">dmem_req</text>
+    <path class="wire" d="M460,76 H560" marker-end="url(#l3c-arrow)"/>
+    <text class="wlabel" x="510" y="72" text-anchor="middle">dmem_we</text>
+    <path class="wire" d="M460,94 H560" marker-end="url(#l3c-arrow)"/>
+    <text class="wlabel" x="510" y="90" text-anchor="middle">dmem_size</text>
+    <path class="wire" d="M460,112 H560" marker-end="url(#l3c-arrow)"/>
+    <text class="wlabel" x="510" y="108" text-anchor="middle">dmem_addr</text>
+    <path class="wire" d="M460,130 H560" marker-end="url(#l3c-arrow)"/>
+    <text class="wlabel" x="510" y="126" text-anchor="middle">dmem_wdata</text>
+    <path class="wire" d="M560,160 H460" marker-end="url(#l3c-arrow)"/>
+    <text class="wlabel" x="510" y="156" text-anchor="middle">dmem_rdata</text>
+    <path class="wire" d="M360,180 V210" marker-end="url(#l3c-arrow)"/>
+    <rect class="field f-index" x="250" y="210" width="220" height="40" rx="6"/>
+    <text class="port" x="360.0" y="235.0" text-anchor="middle">commit trace</text>
+    <text class="wlabel" x="372" y="200" text-anchor="start">rvfi_*</text>
+  </svg>
+  </div>
+  <figcaption>Figure 3 — Both memories answer in the same cycle, so the core never waits on memory in this lab; the cache of Lab 4 changes that. The testbench builds the commit trace from the retire port alone.</figcaption>
+</figure>
 
 ### 2.5 The agentic part
 
